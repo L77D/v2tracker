@@ -18,9 +18,10 @@
    `render: false` → der Loop rendert NICHT selbst (AR: das übernimmt der
    Threejs-Pipeline-Modul-Hook onRender der 8th-Wall-Engine, sonst doppelt).
    ============================================================================= */
-import { STAB, CHOREO } from "./config.js";
+import { STAB, CHOREO, poseFor } from "./config.js";
 import { buildRig } from "./rig.js";
 import { FaceAnimator } from "./faceAnimator.js";
+import { Gesicht } from "./gesicht.js";
 import { SpeechBubble } from "./speechBubble.js";
 import { IdleWander } from "./idleWander.js";
 import { ActivationAnim } from "./activationAnim.js";
@@ -31,6 +32,22 @@ import { FigureJump } from "./figureJump.js";
 import { TapInput } from "./tapInput.js";
 import { sound } from "./sound.js";
 import { el, finiteVec } from "./util.js";
+
+/* Körper, die der Dialog der Karte braucht: jede Pose, auf die ein Tag der
+   Karte über die Ersatzkette fällt (config.js → poseFor), dazu neutral und die
+   Variante reden2. Nur für Figuren im Rig V2 von Belang — dort bleibt ein
+   Körper, den kein Tag erreicht, ungeladen. */
+export function benoetigtePosen(card) {
+  const posen = card.figur?.posen ?? {};
+  const tags = [card.greeting?.tag];
+  for (const q of card.questions ?? []) tags.push(q.tag);
+  for (const a of card.asks ?? []) { tags.push(a.tag); for (const o of a.options ?? []) tags.push(o.tag); }
+  for (const r of card.reentry?.rules ?? []) tags.push(r.tag);
+  const out = new Set(["neutral", "idle"]);
+  for (const t of tags) if (t) out.add(poseFor(t, posen));
+  if (out.has("reden")) out.add("reden2");
+  return [...out];
+}
 
 /**
  * @param szene { renderer, scene, camera, worldRoot, isRunning?, preTick?, postTick?, onSearch?, render?, relocalize? }
@@ -74,11 +91,15 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
     },
   };
 
-  const nodes = buildRig(worldRoot, card.figur);
+  // Rig V2: nur die Körper laden, die der Dialog der Karte braucht (Grafikspeicher)
+  const nodes = buildRig(worldRoot, card.figur, { posen: benoetigtePosen(card) });
 
-  const faceAnim = new FaceAnimator(nodes);
+  // Rig V2 (Build 114): Gesicht in Kanälen mit Blick und Kopfgesten; Figuren im
+  // Format 2 behalten den FaceAnimator mit drei ganzen Gesichtern
+  const faceAnim = nodes.v2 ? new Gesicht(nodes) : new FaceAnimator(nodes);
   const bubble = new SpeechBubble(nodes, frame);
   const wander = new IdleWander(nodes, frame);
+  if (nodes.v2) wander.blick = faceAnim.blick; // Umschauen: Augen zuerst, Kopf folgt (E29)
   const activation = new ActivationAnim(nodes);
   const fx = new ActivationFX(worldRoot);
   let controller = null;
@@ -101,16 +122,13 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
     onSearch,
   });
   menu.engine = controller.engine;
-  if (devLog) window.__detar = { controller, engine: controller.engine, fx, nodes, camera, renderer, sound }; // Debug-Zugriff (Konsole, nur ?dev/?debug/?stats)
+  if (devLog) window.__detar = { controller, engine: controller.engine, fx, nodes, camera, renderer, sound, face: faceAnim, wander }; // Debug-Zugriff (Konsole, nur ?dev/?debug/?stats)
   const debug = DebugOverlay ? new DebugOverlay(worldRoot, nodes, frame) : null;
   if (debug) debug.setVisible(true);
 
   /* ---- Tap-Auswertung (Strahl aus js/tapInput.js) ------------------------ */
   const jump = new FigureJump({ nodes, wander, face: faceAnim });
-  const figureMeshes = [
-    ...Object.values(nodes.bodies),
-    nodes.Head, nodes.FaceNeutral, nodes.FaceBlink, nodes.FaceTalk,
-  ];
+  const figureMeshes = nodes.tapMeshes; // Körper + Kopf (+ Gesichter im Format 2), rig.js
   function handleTap(ray) {
     // Karte verloren (Szene ausgeblendet): kein Tap (2026-10-28, Build 112).
     // Der Raycaster prüft visible nicht, Tap-Plane und Figur stehen an der
@@ -148,7 +166,7 @@ export function buildExperience({ renderer, scene, camera, worldRoot, isRunning,
       jump.tick(dt); // nach wander: überschreibt die Position während des Sprungs
       activation.tick(dt);
       fx.tick(dt);
-      faceAnim.tick(dt);
+      faceAnim.tick(dt); // Rig V2: samt Blick und Kopfgesten — muss NACH wander.tick stehen
       bubble.tick(dt);
       debug?.tick();
     }

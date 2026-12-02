@@ -53,3 +53,11 @@ Antwort „bewerbung“ schaltet „Zeig mir die Seite“ (Reiter LINK) frei. An
 - Karte in der Hand, frontal bis schräg (Oberkante weiter weg als Unterkante): aufrecht.
 - Bekannte Grenze, kein Fehler: Karte senkrecht an die Wand halten und von OBEN filmen (Oberkante näher als Unterkante) → Figur kippt; das täte der Gyro-Schiedsrichter genauso.
 - `karten.html`: Kachel je Karte × Fassung × Design mit QR; Häkchen stats/nosimd ändern Links. `tools/kartenpruefung.html`: Karte 000 „keine Fehler · 2 Hinweise“, Seiten am echten Font.
+
+## 8. Rig V2 (Build 114)
+- `?k=rig` mit der gedruckten P04-Karte (Erkennungsbild der Karte 000): Master-Figur steht mit den Füßen auf der Karte, Sprechblase mittig über dem Kopf.
+- Begrüßung: Pose `winken`, Brauen kurz hoch, Mund im Takt offen. Antworten: Körper wechselt je Tag, bei `reden` abwechselnd `reden`/`reden2`; `ja` nickt, `stolz` hebt den Kopf, `denken` schaut seitlich nach oben mit einer gehobenen Braue.
+- Gesichtsmaske: Augen, Brauen und Mund enden am Kopfumriss, kein Flackern, kein Nachziehen beim Bewegen des Handys. `?stats`: Bildrate wie bei `?k=000`.
+- Umorientieren: Handy um die Karte führen → der Kopf dreht mal voraus, mal nicht, und löst sich langsam.
+- `?k=000` (bzw. Demo) verhält sich wie in Build 113.
+

@@ -51,7 +51,9 @@ Kästen, Handy-Icon, Eck-Marker. Fonts: Jersey 10 + Silkscreen, beide SIL Open
 Font License (`assets/fonts/`, Lizenztexte daneben; auf einen festen deutschen
 Zeichensatz gekürzt — ASCII, Latin-1, Latin Extended-A, ẞ, Typografie —
 `tools/build-fonts.sh`). Figur als WebP mit Alpha im Kartenordner
-(`karten/<id>/figur/`, 768×1152).
+(`karten/<id>/figur/`, 768×1152). Seit Build 114 gibt es dazu das
+Figuren-Rig V2 (zugeschnittene Ebenen, Gesicht aus Augen/Brauen/Mund, Ausdruck
+je Dialog-Tag; Testkarte `?k=rig`) — Beschreibung in `docs/figur-rig.md`.
 
 ---
 

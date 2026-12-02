@@ -26,7 +26,13 @@
   "blinkIntervalMin": 2,
   "blinkIntervalMax": 5,
   "blinkDuration": 0.12,
-  "talkFrameMs": 150
+  "talkFrameMs": 150,
+  "gazeTauMs": 90,
+  "gestureSec": 0.5,
+  "browGreetSec": 0.4,
+  "nodAmp": 0.24,
+  "liftAmp": 0.16,
+  "shakeAmp": 0.32
  },
  "IDLE": {
   "markerWidth": 0.059,
@@ -47,7 +53,14 @@
   "cameraFacingThreshold": 45,
   "faceCamLerp": 0.12,
   "lookChance": 0.6,
-  "walkChance": 0.4
+  "walkChance": 0.4,
+  "eyeLeadSec": 0.25,
+  "camFollowChance": 0.65,
+  "camHoldMin": 1,
+  "camHoldMax": 3,
+  "camGlanceChance": 0.35,
+  "headReleaseRate": 1.4,
+  "headReleaseSec": 2.5
  },
  "ACT": {
   "durationSec": 1.55,

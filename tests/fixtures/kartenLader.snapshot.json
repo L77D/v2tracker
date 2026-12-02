@@ -3,7 +3,8 @@
   "ergebnis": {
    "keineKarte": true,
    "ids": [
-    "000"
+    "000",
+    "rig"
    ]
   },
   "fetches": [
@@ -280,7 +281,8 @@
   "ergebnis": {
    "error": "Unbekannte Karte „999“",
    "ids": [
-    "000"
+    "000",
+    "rig"
    ],
    "hinweis": " (Parameter ?k, Katalog: karten/katalog.json)"
   },
@@ -542,13 +544,15 @@
   "ergebnis": {
    "error": "Unbekannte Testkarte „xyz“",
    "ids": [
-    "000"
+    "000",
+    "rig"
    ],
    "hinweis": " (Parameter ?karte = Design-Id eines Testdrucks in daten.json)"
   },
   "fetches": [
    "./karten/katalog.json [no-store]",
-   "./karten/000/daten.json [no-store]"
+   "./karten/000/daten.json [no-store]",
+   "./karten/rig/daten.json [no-store]"
   ]
  },
  "k_vor_karte": {
@@ -670,7 +674,7 @@
  },
  "format1": {
   "ergebnis": {
-   "error": "Karte „000“ hat Format 1, diese Engine liest bis Format 2 — Seite neu laden",
+   "error": "Karte „000“ hat Format 1, diese Engine liest bis Format 3 — Seite neu laden",
    "ids": []
   },
   "fetches": [
@@ -681,7 +685,74 @@
  },
  "format3": {
   "ergebnis": {
-   "error": "Karte „000“ hat Format 3, diese Engine liest bis Format 2 — Seite neu laden",
+   "publicMode": false,
+   "design": {
+    "id": "p04",
+    "name": "Testdruck P04 — 04_2809_1",
+    "fassung": "firma",
+    "target": "targets/p04.json",
+    "targetUrl": "https://x.test/v2tracker/karten/000/targets/p04.json",
+    "breiteMm": 63,
+    "notiz": "Figma DETAR, Seite PRINT, Section „Druck MeinSpiel 63x88“ (646:364), Rahmen 04_2809_1 (646:717) ohne 3 mm Beschnitt, Export 2× = 1488×2078, image-target-cli, Standard-Crop 3:4 zentriert, 2026-10-09"
+   },
+   "card": {
+    "id": "000",
+    "edition": "firma",
+    "format": 3,
+    "company": "Siemens",
+    "companyLogo": null,
+    "companyNeutral": "der Betrieb",
+    "profession": "Elektroniker*in für Betriebstechnik",
+    "vorschau": "https://x.test/v2tracker/karten/000/vorschau.jpg",
+    "idleReturnMs": 16000,
+    "figur": {
+     "posen": {
+      "idle": "https://x.test/v2tracker/karten/000/figur/body_idle.webp",
+      "affirm": "https://x.test/v2tracker/karten/000/figur/body_react_affirm.webp",
+      "think": "https://x.test/v2tracker/karten/000/figur/body_react_think.webp"
+     },
+     "kopf": "https://x.test/v2tracker/karten/000/figur/head.webp",
+     "gesicht": {
+      "neutral": "https://x.test/v2tracker/karten/000/figur/face_neutral.webp",
+      "blink": "https://x.test/v2tracker/karten/000/figur/face_blink.webp",
+      "talk": "https://x.test/v2tracker/karten/000/figur/face_talk.webp"
+     }
+    },
+    "fragen": [
+     "was",
+     "purpose",
+     "tag_ablauf",
+     "koennen",
+     "reden",
+     "technik",
+     "lernort",
+     "anstrengend",
+     "danach",
+     "bewerbung",
+     "jetzt_tun",
+     "praktikum_wie",
+     "praktikum_was",
+     "link",
+     "ende"
+    ],
+    "initial": [
+     "was",
+     "koennen",
+     "jetzt_tun",
+     "ende"
+    ],
+    "greeting": "Hey! Ich bin Jonas, ich mache bei Siemens eine Ausbildung zum Elektroniker für Betriebstechnik. Frag mich <welle>was</welle>."
+   }
+  },
+  "fetches": [
+   "./karten/katalog.json [no-store]",
+   "./karten/000/daten.json [no-store]",
+   "./karten/000/dialog.json [no-store]"
+  ]
+ },
+ "format4": {
+  "ergebnis": {
+   "error": "Karte „000“ hat Format 4, diese Engine liest bis Format 3 — Seite neu laden",
    "ids": []
   },
   "fetches": [
@@ -692,7 +763,7 @@
  },
  "formatFehlt": {
   "ergebnis": {
-   "error": "Karte „000“ hat Format 1, diese Engine liest bis Format 2 — Seite neu laden",
+   "error": "Karte „000“ hat Format 1, diese Engine liest bis Format 3 — Seite neu laden",
    "ids": []
   },
   "fetches": [
@@ -844,6 +915,325 @@
    "./karten/katalog.json [no-store]",
    "./karten/000/daten.json [no-store]",
    "./karten/000/dialog.json [no-store]"
+  ]
+ },
+ "kRig": {
+  "ergebnis": {
+   "publicMode": false,
+   "design": {
+    "id": "p04",
+    "name": "Testdruck P04 — 04_2809_1 (Erkennungsbild der Karte 000)",
+    "fassung": "firma",
+    "target": "../000/targets/p04.json",
+    "targetUrl": "https://x.test/v2tracker/karten/000/targets/p04.json",
+    "breiteMm": 63,
+    "notiz": ""
+   },
+   "card": {
+    "id": "rig",
+    "edition": "firma",
+    "format": 3,
+    "company": "Siemens",
+    "companyLogo": null,
+    "companyNeutral": "der Betrieb",
+    "profession": "Elektroniker*in für Betriebstechnik",
+    "vorschau": "https://x.test/v2tracker/karten/000/vorschau.jpg",
+    "idleReturnMs": 16000,
+    "figur": {
+     "v2": true,
+     "rig": {
+      "posen": {
+       "zeigen": {
+        "zeigt": "rechts"
+       }
+      },
+      "leinwand": [
+       576,
+       864
+      ]
+     },
+     "ebenen": {
+      "koerper_neutral": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/koerper_neutral.webp",
+       "rect": [
+        102,
+        282,
+        372,
+        582
+       ]
+      },
+      "koerper_winken": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/koerper_winken.webp",
+       "rect": [
+        102,
+        41,
+        432,
+        823
+       ]
+      },
+      "koerper_reden": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/koerper_reden.webp",
+       "rect": [
+        80,
+        280,
+        472,
+        584
+       ]
+      },
+      "koerper_reden2": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/koerper_reden2.webp",
+       "rect": [
+        32,
+        282,
+        511,
+        582
+       ]
+      },
+      "koerper_denken": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/koerper_denken.webp",
+       "rect": [
+        80,
+        282,
+        348,
+        582
+       ]
+      },
+      "koerper_ja": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/koerper_ja.webp",
+       "rect": [
+        80,
+        255,
+        459,
+        609
+       ]
+      },
+      "koerper_halten": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/koerper_halten.webp",
+       "rect": [
+        96,
+        282,
+        383,
+        582
+       ]
+      },
+      "koerper_zucken": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/koerper_zucken.webp",
+       "rect": [
+        12,
+        279,
+        551,
+        585
+       ]
+      },
+      "koerper_stolz": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/koerper_stolz.webp",
+       "rect": [
+        49,
+        282,
+        477,
+        582
+       ]
+      },
+      "koerper_zeigen": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/koerper_zeigen.webp",
+       "rect": [
+        80,
+        42,
+        469,
+        822
+       ]
+      },
+      "kopf": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/kopf.webp",
+       "rect": [
+        199,
+        93,
+        177,
+        211
+       ]
+      },
+      "augen_neutral": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/augen_neutral.webp",
+       "rect": [
+        247,
+        193,
+        81,
+        29
+       ]
+      },
+      "augen_zu": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/augen_zu.webp",
+       "rect": [
+        241,
+        203,
+        93,
+        16
+       ]
+      },
+      "brauen_l": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/brauen_l.webp",
+       "rect": [
+        237,
+        176,
+        39,
+        19
+       ]
+      },
+      "brauen_r": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/brauen_r.webp",
+       "rect": [
+        300,
+        176,
+        39,
+        19
+       ]
+      },
+      "mund_neutral": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/mund_neutral.webp",
+       "rect": [
+        261,
+        252,
+        53,
+        28
+       ]
+      },
+      "mund_froh": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/mund_froh.webp",
+       "rect": [
+        257,
+        253,
+        62,
+        31
+       ]
+      },
+      "mund_offen": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/mund_offen.webp",
+       "rect": [
+        265,
+        248,
+        46,
+        31
+       ]
+      },
+      "mund_rund": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/mund_rund.webp",
+       "rect": [
+        275,
+        249,
+        26,
+        35
+       ]
+      },
+      "mund_unten": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/mund_unten.webp",
+       "rect": [
+        257,
+        249,
+        62,
+        20
+       ]
+      },
+      "maske": {
+       "url": "https://x.test/v2tracker/karten/rig/figur/maske.png",
+       "rect": [
+        203,
+        97,
+        169,
+        204
+       ]
+      }
+     },
+     "posen": {
+      "neutral": "https://x.test/v2tracker/karten/rig/figur/koerper_neutral.webp",
+      "winken": "https://x.test/v2tracker/karten/rig/figur/koerper_winken.webp",
+      "reden": "https://x.test/v2tracker/karten/rig/figur/koerper_reden.webp",
+      "reden2": "https://x.test/v2tracker/karten/rig/figur/koerper_reden2.webp",
+      "denken": "https://x.test/v2tracker/karten/rig/figur/koerper_denken.webp",
+      "ja": "https://x.test/v2tracker/karten/rig/figur/koerper_ja.webp",
+      "halten": "https://x.test/v2tracker/karten/rig/figur/koerper_halten.webp",
+      "zucken": "https://x.test/v2tracker/karten/rig/figur/koerper_zucken.webp",
+      "stolz": "https://x.test/v2tracker/karten/rig/figur/koerper_stolz.webp",
+      "zeigen": "https://x.test/v2tracker/karten/rig/figur/koerper_zeigen.webp"
+     }
+    },
+    "fragen": [
+     "was",
+     "purpose",
+     "tag_ablauf",
+     "koennen",
+     "reden",
+     "technik",
+     "lernort",
+     "anstrengend",
+     "danach",
+     "bewerbung",
+     "jetzt_tun",
+     "praktikum_wie",
+     "praktikum_was",
+     "link",
+     "ende"
+    ],
+    "initial": [
+     "was",
+     "koennen",
+     "jetzt_tun",
+     "ende"
+    ],
+    "greeting": "Hey! Ich bin Jonas, ich mache bei Siemens eine Ausbildung zum Elektroniker für Betriebstechnik. Frag mich <welle>was</welle>."
+   }
+  },
+  "fetches": [
+   "./karten/katalog.json [no-store]",
+   "./karten/rig/daten.json [no-store]",
+   "./karten/rig/dialog.json [no-store]",
+   "./karten/rig/figur/figur.json [no-store]"
+  ]
+ },
+ "figur404": {
+  "ergebnis": {
+   "error": "Figur nicht ladbar: ./karten/rig/figur/figur.json",
+   "ids": []
+  },
+  "fetches": [
+   "./karten/katalog.json [no-store]",
+   "./karten/rig/daten.json [no-store]",
+   "./karten/rig/dialog.json [no-store]",
+   "./karten/rig/figur/figur.json [no-store]"
+  ]
+ },
+ "figurOhneKopf": {
+  "ergebnis": {
+   "error": "Karte „rig“: Figur unvollständig (Ebene „kopf“ fehlt)",
+   "ids": []
+  },
+  "fetches": [
+   "./karten/katalog.json [no-store]",
+   "./karten/rig/daten.json [no-store]",
+   "./karten/rig/dialog.json [no-store]",
+   "./karten/rig/figur/figur.json [no-store]"
+  ]
+ },
+ "figurRectKaputt": {
+  "ergebnis": {
+   "error": "Karte „rig“: Figur unvollständig (Ebene „kopf“ braucht bild und rect [x, y, w, h])",
+   "ids": []
+  },
+  "fetches": [
+   "./karten/katalog.json [no-store]",
+   "./karten/rig/daten.json [no-store]",
+   "./karten/rig/dialog.json [no-store]",
+   "./karten/rig/figur/figur.json [no-store]"
+  ]
+ },
+ "figurPfadInFormat2": {
+  "ergebnis": {
+   "error": "Karte „rig“ ohne Figur (figur.posen.idle fehlt)",
+   "ids": []
+  },
+  "fetches": [
+   "./karten/katalog.json [no-store]",
+   "./karten/rig/daten.json [no-store]",
+   "./karten/rig/dialog.json [no-store]"
   ]
  }
 }

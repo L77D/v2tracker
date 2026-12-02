@@ -1,5 +1,6 @@
 {
   "karten": [
-    { "id": "000", "name": "Elektroniker/in für Betriebstechnik (Siemens) — interner Prototyp", "aktiv": true }
+    { "id": "000", "name": "Elektroniker/in für Betriebstechnik (Siemens) — interner Prototyp", "aktiv": true },
+    { "id": "rig", "name": "Rig V2 — Testkarte mit der Master-Figur (Dialog und Erkennungsbild der Karte 000)", "aktiv": true }
   ]
 }

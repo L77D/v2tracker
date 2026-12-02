@@ -185,6 +185,11 @@ export async function startAR(ctx) {
     ]);
     XR8.run({
       canvas,
+      // Rig V2 mit Gesichtsmaske (Build 114): die Maske schneidet Augen, Brauen
+      // und Mund per Stencil — die Engine legt den WebGL-Kontext an und fordert
+      // von sich aus keinen Stencil-Puffer. Nur für Figuren mit Maske gesetzt;
+      // alle anderen Karten starten mit demselben Kontext wie bis Build 113.
+      ...(ctx.card.figur?.ebenen?.maske ? { glContextConfig: { stencil: true } } : {}),
       cameraConfig: { direction: XR8.XrConfig.camera().BACK },
       // ANY statt MOBILE: ohne World-Tracking läuft Bildtracking auch am
       // Rechner mit Webcam (Schnelltest) — die Engine lässt das nur so zu.

@@ -23,7 +23,7 @@ Nummer: `karten/001/`, Aufruf `?k=001`.
    | `companyNeutral` | „der Betrieb" (Notnagel, falls `{firma}` in der Public-Fassung steht) |
    | `idleReturnMs` | Haltezeit nach einem Text, Standard 16000 |
    | `vorschau` | `vorschau.jpg` (Kartenbild für `?desktop`) |
-   | `figur` | `posen` (Pose → Bild, `idle` Pflicht), `kopf`, `gesicht` (`neutral`, `blink`, `talk`) |
+   | `figur` | `posen` (Pose → Bild, `idle` Pflicht), `kopf`, `gesicht` (`neutral`, `blink`, `talk`) — Format 2. Format 3 (Rig V2, Build 114): Pfad der `figur.json`, s. `docs/figur-rig.md` |
    | `designs` | je Fassung ein Erkennungsbild: `id`, `fassung` (`firma`/`public`), `name`, `target`, `breiteMm` (63), `qr` (nur Testdrucke: Link wie im gedruckten QR-Code), `notiz` |
 
    - Pfade gelten relativ zum Kartenordner `karten/<nr>/`.

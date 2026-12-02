@@ -16,6 +16,7 @@
 import * as THREE from "../vendor/three/three.module.js";
 import { IDLE, frameLerp60 } from "./config.js";
 import { rand, normalizeAngle } from "./util.js";
+import { kopfGrenzen } from "./figurVorlage.js";
 
 const _camL = new THREE.Vector3();
 const _headW = new THREE.Vector3();
@@ -24,10 +25,14 @@ const _headW = new THREE.Vector3();
    Michael, Build 108): die ganze Figur bleibt auf der Karte. Abstand zum
    Rand = Fußhalbbreite (IDLE.footFraction der Leinwand, Plane 1024:1536 aus
    rig.js, × Ruhe-Scale der FigureRoot — folgt also SCENE.figureScale), in
-   beiden Achsen abgezogen, weil die Figur sich dreht. Auch debugOverlay.js. */
+   beiden Achsen abgezogen, weil die Figur sich dreht. Auch debugOverlay.js.
+   Rig V2 (Build 114): Fußbreite und Leinwand aus den Rig-Daten der Figur. */
 export function roamHalf(nodes) {
   const scale = nodes.FIGURE_HOME?.scale.x ?? nodes.FigureRoot.scale.x;
-  const foot = (IDLE.footFraction / 2) * (1024 / 1536) * scale;
+  const rig = nodes.rig;
+  const foot = rig
+    ? (rig.fussbreite / 2) * (rig.leinwand[0] / rig.leinwand[1]) * scale
+    : (IDLE.footFraction / 2) * (1024 / 1536) * scale;
   return {
     halfW: Math.max(0, IDLE.markerWidth / 2 - foot),
     halfH: Math.max(0, IDLE.markerHeight / 2 - foot),
@@ -57,6 +62,15 @@ export class IdleWander {
     this.walkTarget = null;
     this.attending = false;
     this.lively = false;
+    // Rig V2 (Build 114, aus dem Rig-Viewer): Figuren mit Rig-Daten schauen
+    // beim Umschauen mit den Augen voraus (E29, this.blick setzt experience.js)
+    // und orientieren sich organisch zur Kamera um (E30, this.plan). Figuren im
+    // Format 2 (ohne nodes.rig) laufen unverändert wie bis Build 113.
+    this.v2 = !!nodes.rig;
+    this.blick = null;
+    this.plan = { follow: false, hold: 0, glance: false };
+    this.releaseT = 0;
+    this.glanced = true;
     this.pickNextState(true);
   }
   /* Antwort-Modus: stehen bleiben + zur Kamera drehen; Kopf folgt der Kamera. */
@@ -65,11 +79,23 @@ export class IdleWander {
     if (!value) this.lively = false;
     if (value) {
       this.walkTarget = null;
-      this.state = "face_cam";
-      this.stateTime = 0;
+      this.enterFaceCam(true);
     } else {
       this.pickNextState(true);
     }
+  }
+  /* Umorientieren zur Kamera. Rig V2 (E30): jedes Mal neu gewürfelt, was der
+     Kopf dabei tut — folgt er der Kamera (Kopf führt, Körper holt nach), wie
+     lange bleibt er danach bei ihr, schaut er danach kurz zur Seite. Beim
+     Sprechen (attending) folgt der Kopf immer. Legacy: Kopf geradeaus. */
+  enterFaceCam(forced) {
+    this.state = "face_cam";
+    this.stateTime = 0;
+    if (!this.v2) return;
+    this.glanced = false;
+    this.plan = forced || this.attending
+      ? { follow: true, hold: 0, glance: false }
+      : { follow: Math.random() < this.P.camFollowChance, hold: rand(this.P.camHoldMin, this.P.camHoldMax), glance: Math.random() < this.P.camGlanceChance };
   }
   /* Lebendig-Phase im Antwort-Modus (CardController.scheduleLively,
      2026-10-14): Umschauen am Platz, nie Gehen (die Blase hängt an der
@@ -89,6 +115,7 @@ export class IdleWander {
     this.heading = 0; this.rollSmooth = 0;
     this.yawSmooth = 0; this.walkTarget = null;
     this.attending = false; this.lively = false; this.busy = false;
+    this.releaseT = 0; this.glanced = true;
     this.headSmoothY = this.headBaseRotY; this.headSmoothX = this.headBaseRotX;
     this.element.rotation.y = 0;
     this.element.rotation.z = this.figureBaseRotZ();
@@ -110,15 +137,13 @@ export class IdleWander {
     this.clock += dt;
     if (this.busy) { this.relaxToRest(dt); return; }
     this.stateTime += dt;
+    if (this.releaseT > 0) this.releaseT -= dt;
     this.applyBopScale();
     const camHeading = this.computeHeadingTowardCamera();
     if (camHeading !== null) {
       const off = Math.abs(normalizeAngle(camHeading - this.heading));
       const thresholdRad = (this.P.cameraFacingThreshold * Math.PI) / 180;
-      if (this.state !== "face_cam" && off > thresholdRad) {
-        this.state = "face_cam";
-        this.stateTime = 0;
-      }
+      if (this.state !== "face_cam" && off > thresholdRad) this.enterFaceCam(false);
     }
     if (this.state === "face_cam") { this.doFaceCam(dt, camHeading); return; }
     switch (this.state) {
@@ -133,7 +158,10 @@ export class IdleWander {
         }
         break;
       case "look_around":
-        this.fadeRoll(dt, 0); this.fadeHead(dt, this.headTargetY); this.fadePitch(dt, this.headBaseRotX);
+        // Rig V2: Augen zuerst (Blick.setImpuls in startLook), der Kopf folgt nach IDLE.eyeLeadSec
+        this.fadeRoll(dt, 0);
+        this.fadeHead(dt, this.v2 && this.stateTime <= this.P.eyeLeadSec ? this.headSmoothY : this.headTargetY);
+        this.fadePitch(dt, this.headBaseRotX);
         break;
       case "walk":
         this.doWalk(dt); this.fadeHead(dt, this.headBaseRotY); this.fadePitch(dt, this.headBaseRotX);
@@ -229,8 +257,16 @@ export class IdleWander {
   }
   doFaceCam(dt, camHeading) {
     this.fadeRoll(dt, 0);
-    this.fadeHead(dt, this.headBaseRotY);
-    this.fadePitch(dt, this.computeHeadPitchTowardCamera());
+    if (!this.v2) {
+      this.fadeHead(dt, this.headBaseRotY);
+      this.fadePitch(dt, this.computeHeadPitchTowardCamera());
+    } else if (this.plan.follow) {
+      this.fadeHead(dt, this.computeHeadTowardCamera());
+      this.fadePitch(dt, this.computeHeadPitchTowardCamera());
+    } else {
+      this.fadeHead(dt, this.headBaseRotY);
+      this.fadePitch(dt, this.headBaseRotX);
+    }
     if (camHeading === null) { this.state = "bop"; return; }
     const delta = normalizeAngle(camHeading - this.heading);
     this.heading += delta * frameLerp60(this.P.faceCamLerp, dt);
@@ -240,21 +276,28 @@ export class IdleWander {
       this.heading = camHeading;
       this.element.rotation.y = this.heading;
       this.yawSmooth = this.heading;
-      this.state = "bop";
       this.stateTime = 0;
-      this.stateDuration = rand(this.P.bopHoldMin, this.P.bopHoldMax);
+      if (this.v2 && this.plan.follow && !this.attending) {
+        this.state = "look_cam"; // Kopf bleibt eine Weile bei der Kamera
+        this.stateDuration = this.plan.hold;
+      } else {
+        this.state = "bop";
+        this.stateDuration = rand(this.P.bopHoldMin, this.P.bopHoldMax);
+      }
     }
   }
+  /* Nach dem Wegschauen löst sich der Kopf langsam statt abrupt (E30, nur Rig V2). */
+  headRate() { return this.releaseT > 0 ? this.P.headReleaseRate : 6; }
   fadeRoll(dt, target) {
     this.rollSmooth = THREE.MathUtils.lerp(this.rollSmooth, target, Math.min(1, dt * 8));
     this.element.rotation.z = this.figureBaseRotZ() + this.rollSmooth;
   }
   fadeHead(dt, target) {
-    this.headSmoothY = THREE.MathUtils.lerp(this.headSmoothY, target, Math.min(1, dt * 6));
+    this.headSmoothY = THREE.MathUtils.lerp(this.headSmoothY, target, Math.min(1, dt * this.headRate()));
     this.nodes.HeadPivot.rotation.y = this.headSmoothY;
   }
   fadePitch(dt, target) {
-    this.headSmoothX = THREE.MathUtils.lerp(this.headSmoothX, target, Math.min(1, dt * 6));
+    this.headSmoothX = THREE.MathUtils.lerp(this.headSmoothX, target, Math.min(1, dt * this.headRate()));
     // Nick auf HeadNod (Achse ≈ Kopfmitte), NICHT auf HeadPivot (Hals).
     this.nodes.HeadNod.rotation.x = this.headSmoothX;
   }
@@ -270,7 +313,7 @@ export class IdleWander {
     const pitch = Math.atan2(Math.max(0, dy), horiz);
     // VORZEICHEN wie im Lokal-Prototyp (three.js-Frame): Aufblick = Kopf
     // lehnt nach hinten = NEGATIV auf HeadNod.rotation.x.
-    return this.headBaseRotX - THREE.MathUtils.clamp(pitch, 0, this.P.headPitchMax);
+    return this.headBaseRotX - THREE.MathUtils.clamp(pitch, 0, kopfGrenzen(this.nodes.rig, this.P).pitch);
   }
   relaxToRest(dt) {
     this.fadeRoll(dt, 0);
@@ -286,10 +329,25 @@ export class IdleWander {
     const headL = this.frame.toLocal(_headW);
     const worldYaw = Math.atan2(camL.x - headL.x, camL.z - headL.z);
     const rel = worldYaw - this.heading;
-    return THREE.MathUtils.clamp(normalizeAngle(rel), -this.P.headLookMax, this.P.headLookMax);
+    const max = kopfGrenzen(this.nodes.rig, this.P).yaw;
+    return THREE.MathUtils.clamp(normalizeAngle(rel), -max, max);
+  }
+  /* Umschauen am Platz: Kopf zu einer zufälligen Seite; Rig V2: die Augen gehen voraus. */
+  startLook() {
+    const max = kopfGrenzen(this.nodes.rig, this.P).yaw;
+    const sign = Math.random() < 0.5 ? -1 : 1;
+    this.state = "look_around";
+    this.headTargetY = this.headBaseRotY + sign * rand(max * 0.4, max);
+    this.stateDuration = rand(this.P.actionMin, this.P.actionMax);
+    if (this.blick) this.blick.setImpuls(sign, this.stateDuration);
   }
   pickNextState(initial = false) {
     this.stateTime = 0;
+    if (this.v2 && !initial && (this.state === "look_cam" || this.state === "look_around")) {
+      this.releaseT = this.P.headReleaseSec; // Kopf löst sich langsam
+      // erst kurz zur Seite schauen, dann lösen
+      if (this.state === "look_cam" && this.plan.glance && !this.glanced && !this.attending) { this.glanced = true; this.startLook(); return; }
+    }
     if (initial || this.state !== "bop") {
       this.state = "bop";
       this.stateDuration = rand(this.P.bopHoldMin, this.P.bopHoldMax);
@@ -298,12 +356,7 @@ export class IdleWander {
     if (this.attending) {
       // Lebendig-Phase: ab und zu umschauen (Kopf kommt danach im bop zur
       // Kamera zurück) — Gehen und look_cam bleiben dem freien Idle vorbehalten
-      if (this.lively && Math.random() < this.P.lookChance) {
-        this.state = "look_around";
-        this.headTargetY = this.headBaseRotY + (Math.random() < 0.5 ? -1 : 1) * rand(this.P.headLookMax * 0.4, this.P.headLookMax);
-        this.stateDuration = rand(this.P.actionMin, this.P.actionMax);
-        return;
-      }
+      if (this.lively && Math.random() < this.P.lookChance) { this.startLook(); return; }
       this.state = "bop";
       this.stateDuration = rand(this.P.bopHoldMin, this.P.bopHoldMax);
       return;
@@ -313,9 +366,7 @@ export class IdleWander {
     const wCam = 0.2;
     const r = Math.random() * (wLook + wWalk + wCam);
     if (r < wLook) {
-      this.state = "look_around";
-      this.headTargetY = this.headBaseRotY + (Math.random() < 0.5 ? -1 : 1) * rand(this.P.headLookMax * 0.4, this.P.headLookMax);
-      this.stateDuration = rand(this.P.actionMin, this.P.actionMax);
+      this.startLook();
     } else if (r < wLook + wWalk) {
       this.state = "walk";
       this.walkTarget = this.pickWalkTarget();
@@ -323,6 +374,7 @@ export class IdleWander {
       this.stateDuration = rand(this.P.actionMin + 0.5, this.P.actionMax + 1.5);
     } else {
       this.state = "look_cam";
+      this.glanced = true;
       this.stateDuration = rand(this.P.actionMin, this.P.actionMax);
     }
   }

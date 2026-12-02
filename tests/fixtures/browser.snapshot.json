@@ -15,7 +15,7 @@
    "pfUrl": "",
    "preload": [],
    "konsole": [
-    "warning: DETAR: kein ?k — Auffang-Seite. Bekannte Karten: 000"
+    "warning: DETAR: kein ?k — Auffang-Seite. Bekannte Karten: 000, rig"
    ]
   },
   "index.html?k=000": {
@@ -59,7 +59,7 @@
    "cardName": "…",
    "companyText": "",
    "logoHidden": false,
-   "err": "Unbekannte Karte „xyz“ — bekannt: 000 (Parameter ?k, Katalog: karten/katalog.json)",
+   "err": "Unbekannte Karte „xyz“ — bekannt: 000, rig (Parameter ?k, Katalog: karten/katalog.json)",
    "errSichtbar": "block",
    "startKnopfAus": true,
    "marke": "",
@@ -69,7 +69,7 @@
    "pfUrl": "",
    "preload": [],
    "konsole": [
-    "warning: DETAR Unbekannte Karte „xyz“ [000]"
+    "warning: DETAR Unbekannte Karte „xyz“ [000, rig]"
    ]
   },
   "index.html?karte=p07": {
@@ -199,11 +199,29 @@
    "konsole": [
     "error: Failed to load resource: the server responded with a status of 404 (Not Found)"
    ]
+  },
+  "index.html?k=rig": {
+   "body": "",
+   "cardName": "Elektroniker*in für Betriebstechnik",
+   "companyText": "Siemens",
+   "logoHidden": true,
+   "err": "",
+   "errSichtbar": "",
+   "startKnopfAus": false,
+   "marke": "",
+   "markeKlassen": "",
+   "pfTitel": "Bitte im Browser öffnen",
+   "pfText": "",
+   "pfUrl": "",
+   "preload": [
+    "./vendor/8thwall/xr.js"
+   ],
+   "konsole": []
   }
  },
  "karten.html": {
   "titel": "DETAR — Kartendesigns",
-  "qr": 36,
+  "qr": 37,
   "links": [
    "./?karte=p04&stats",
    "./?karte=p04&stats",
@@ -277,10 +295,10 @@
    "",
    "Karte aus dem Repo ",
    "Elektroniker/in für Betriebstechnik (Siemens) — interner Prototyp (000)",
-   "Prüfen",
-   "Oder: Dialogteil einfügen (Ausgabe von Claude)"
+   "Rig V2 — Testkarte mit der Master-Figur (Dialog und Erkennungsbild der Karte 000) (rig)",
+   "Prüfen"
   ],
-  "zeichen": 13862,
+  "zeichen": 13950,
   "konsole": []
  },
  "desktop": {
@@ -288,6 +306,8 @@
    "js/activationAnim.js",
    "js/activationFX.js",
    "js/arSession.js",
+   "js/ausdruck.js",
+   "js/blick.js",
    "js/bubbleText.js",
    "js/cardController.js",
    "js/config.js",
@@ -296,11 +316,14 @@
    "js/edition.js",
    "js/experience.js",
    "js/faceAnimator.js",
+   "js/figurVorlage.js",
    "js/figureJump.js",
+   "js/gesicht.js",
    "js/gyroFusion.js",
    "js/idleWander.js",
    "js/jitterMetrics.js",
    "js/kartenLader.js",
+   "js/kopfGesten.js",
    "js/main.js",
    "js/phoneFrame.js",
    "js/poseArbiter.js",

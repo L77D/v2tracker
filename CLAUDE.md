@@ -1,6 +1,6 @@
 # CLAUDE.md — DETAR WebAR
 
-Stand: 2026-10-28 · Build 113 (Haupt-Repo `L77D/v2tracker`: 8th Wall + Entschlackung + Production-Härtung + Editionen (?k=<nr>P) + Kartendesigns + Schwerkraft-Schiedsrichter gegen den Pose-Flip + Refactoring Stufe 1/2 + Handheld-Messwerkzeug in ?stats + Engine/Karten getrennt: karten/<id>/ per ?k + fester Font-Zeichensatz + Regelwerk/Prüfseite für Kartendialoge, Public-Texte + 35 Testdrucke p01–p35 als Designs mit ?karte=<design> + AR-Szene figureScale 0.5, Handy-Icon doppelt + Doku-Verweise auf den Projektordner + Tests `node --test` für die reinen Module = Refactoring Stufe 3a + main.js zerlegt in arSession/experience/tapInput/figureJump = Stufe 3b + PoseStabilizer in Stufen mit `snapshot()` und Goldstandard-Test = Stufe 3c + Schalter als Booleans, `applyTuning()` übersetzt alte Presets = Stufe 3d + Controller ohne DOM, `syncCssVars` beim Menü = Stufe 3e + Tracker-Varianten parallel im Code: `js/tracker.js` messgetrieben, Auswahl `?tracker=<name>` / `STAB.tracker` über `js/trackerWahl.js`, Nulllinie `8roh` + Karte 000: Standard-Design `p04`, `card` und `tarn` aussortiert, `SCENE.cardAspect` 1,40 + Tracking-Verlust: Szene faded (`js/sceneFade.js`), Suchrahmen + „Halte auf die Karte" nach 1,5 s, Eck-Marker bleiben mit der Figur) + Sprechblase billboardet auch in der Neigung (`CHOREO.bubblePitchMax` 70°) + Tracker-Variante `8lerp` = 8roh + Lerp/Slerp + Schiedsrichter + Tracker-Marke oben rechts bei `?tracker=` + Skill „detar-dialog“: Dialog-Generierung samt Prüfprogramm ohne Browser für eine fremde Claude-Session + Animalese-Stimme raus, Anfangston je Antwort + Antworten stehen doppelt so lange mit Lebendig-Phase (Gewichtsverlagerung seit Build 109 wieder raus) + Lauffeld: ganze Figur bleibt auf der Karte + Standard-Tracker `8lerp` (Build 110) + Refactoring 2026-10-15: Characterization Tests + Browser-Snapshot, Tracker alt/neu/8roh ins Archiv `archiv/tracker-varianten/`, tote Reste raus, STAB auf 8lerp-Werte reduziert (Build 111) + Fehlerjagd 2026-10-28: Wiedereinstieg während des Einklappens, Rückfrage nach Link-Antwort, click-Fallback prüft Weg/Dauer, kein Tap bei verlorener Karte, karten.html-Public-Kachel (Build 112) + keine iOS-Bewegungsabfrage mehr: Schiedsrichter mit Bildschirm-Oben-Prior (`Q_SCREEN_UP`), Gyro-Lage nur wo frei (Android), Technik-Zeile auf „Ohne Kamera geht's nicht“ (Build 113) · Ausgeliefert (`main`): https://l77d.github.io/v2tracker/ · Veraltet/Archiv: `L77D/detar` (Build 33, MindAR, https://l77d.github.io/detar)
+Stand: 2026-12-02 · Build 114 (Haupt-Repo `L77D/v2tracker`: 8th Wall + Entschlackung + Production-Härtung + Editionen (?k=<nr>P) + Kartendesigns + Schwerkraft-Schiedsrichter gegen den Pose-Flip + Refactoring Stufe 1/2 + Handheld-Messwerkzeug in ?stats + Engine/Karten getrennt: karten/<id>/ per ?k + fester Font-Zeichensatz + Regelwerk/Prüfseite für Kartendialoge, Public-Texte + 35 Testdrucke p01–p35 als Designs mit ?karte=<design> + AR-Szene figureScale 0.5, Handy-Icon doppelt + Doku-Verweise auf den Projektordner + Tests `node --test` für die reinen Module = Refactoring Stufe 3a + main.js zerlegt in arSession/experience/tapInput/figureJump = Stufe 3b + PoseStabilizer in Stufen mit `snapshot()` und Goldstandard-Test = Stufe 3c + Schalter als Booleans, `applyTuning()` übersetzt alte Presets = Stufe 3d + Controller ohne DOM, `syncCssVars` beim Menü = Stufe 3e + Tracker-Varianten parallel im Code: `js/tracker.js` messgetrieben, Auswahl `?tracker=<name>` / `STAB.tracker` über `js/trackerWahl.js`, Nulllinie `8roh` + Karte 000: Standard-Design `p04`, `card` und `tarn` aussortiert, `SCENE.cardAspect` 1,40 + Tracking-Verlust: Szene faded (`js/sceneFade.js`), Suchrahmen + „Halte auf die Karte" nach 1,5 s, Eck-Marker bleiben mit der Figur) + Sprechblase billboardet auch in der Neigung (`CHOREO.bubblePitchMax` 70°) + Tracker-Variante `8lerp` = 8roh + Lerp/Slerp + Schiedsrichter + Tracker-Marke oben rechts bei `?tracker=` + Skill „detar-dialog“: Dialog-Generierung samt Prüfprogramm ohne Browser für eine fremde Claude-Session + Animalese-Stimme raus, Anfangston je Antwort + Antworten stehen doppelt so lange mit Lebendig-Phase (Gewichtsverlagerung seit Build 109 wieder raus) + Lauffeld: ganze Figur bleibt auf der Karte + Standard-Tracker `8lerp` (Build 110) + Refactoring 2026-10-15: Characterization Tests + Browser-Snapshot, Tracker alt/neu/8roh ins Archiv `archiv/tracker-varianten/`, tote Reste raus, STAB auf 8lerp-Werte reduziert (Build 111) + Fehlerjagd 2026-10-28: Wiedereinstieg während des Einklappens, Rückfrage nach Link-Antwort, click-Fallback prüft Weg/Dauer, kein Tap bei verlorener Karte, karten.html-Public-Kachel (Build 112) + keine iOS-Bewegungsabfrage mehr: Schiedsrichter mit Bildschirm-Oben-Prior (`Q_SCREEN_UP`), Gyro-Lage nur wo frei (Android), Technik-Zeile auf „Ohne Kamera geht's nicht“ (Build 113) + Rig V2 aus `L77D/detar-rig-viewer`: Kartenformat 3 mit `figur.json`, zugeschnittene Ebenen, Gesicht in Kanälen, Gesichtsmaske per Stencil, Ausdruck je Tag, Blick, Kopfgesten, Testkarte `rig` (Build 114) · Ausgeliefert (`main`): https://l77d.github.io/v2tracker/ · Veraltet/Archiv: `L77D/detar` (Build 33, MindAR, https://l77d.github.io/detar)
 
 ## Projekt
 
@@ -129,13 +129,13 @@ karten/<id>/vorschau.jpg       Kartenbild für ?desktop
   Designs = Link wie gedruckt (karten.html zeigt ihn so).
 - Pro Sitzung genau EINE Karte und EIN Target. Karten-Ids nie umbenennen oder
   wiederverwenden (stehen in gedruckten QR-Codes).
-- **Figur** (`figur` in daten.json): `posen {name: bild}` (`idle` Pflicht) →
+- **Figur** (`figur` in daten.json, Format 2; Format 3 = Pfad einer `figur.json`, s. „Figuren-Rig V2"): `posen {name: bild}` (`idle` Pflicht) →
   `rig.js` baut je Pose ein Körper-Sprite (`nodes.bodies[name]`), `kopf`,
   `gesicht {neutral, blink, talk}`. Maße/Pivots in `rig.js` = Figuren-Vorlage
   (gleiche Leinwand 1024×1536 für alle Figuren). Posenwahl
   `config.js → poseFor(tag, posen)`: Pose mit genau dem Tag-Namen (auch
-  Sonderposen einer Karte) → sonst `POSES[tag]`, falls die Karte den Körper
-  hat → sonst idle.
+  Sonderposen einer Karte) → kurzer Tag → sonst `POSES[tag]`, falls die Karte
+  den Körper hat → sonst neutral bzw. idle.
 - **Designs** (seit Build 57: mehrere Kartenbilder derselben Karte; Karte 000
   heute `p04` als Standard und die Testdrucke `p01`–`p35`; `card` (Build 95)
   und `tarn` (Build 96) sind aussortiert, Michael 2026-10-12): `designs[{id, name, target, breiteMm, notiz}]` in
@@ -164,6 +164,54 @@ karten/<id>/vorschau.jpg       Kartenbild für ?desktop
   (github.com aus der Cloud gesperrt), Details im Kopf von `tools/build-fonts.sh`.
 - Offen (eigener Schritt): Service Worker (fester Cache der Engine, zentrale
   Updates).
+
+## Figuren-Rig V2 (seit Build 114, 2026-12-02)
+
+Übernommen aus dem Rig-Viewer (`L77D/detar-rig-viewer`, Fassung 13, Plan
+`PLAN-rig-v2.md` E1–E33); Grafik-Spezifikation, `figur.json`, Tag-Tabelle und
+Einbau einer Figur: **`docs/figur-rig.md`**. Michael 2026-12-02: einbauen.
+
+- **Zwei Aufbauten, `figur` in daten.json entscheidet:** Objekt (`posen`,
+  `kopf`, `gesicht`) = Legacy, Format 2, Karte 000 und Demo — Verhalten wie
+  Build 113, alle alten Snapshots unverändert. Pfad einer `figur.json` =
+  Rig V2, `"format": 3` (`KARTEN_FORMAT` 3; `kartenLader.js → figurV2()`).
+- **Rig V2:** Leinwand 576 × 864, jede Ebene zugeschnitten mit `rect` auf der
+  Leinwand (`rig.js → buildRigV2`, `applyRigDaten`); Rig-Daten je Figur, nur
+  Abweichungen von `js/figurVorlage.js → FIGUR_VORLAGE` (Master-Figur). Pflicht
+  sind `koerper_neutral` und `kopf`, alles andere optional. Füße = y 0
+  (`FIGURE_HOME.pos.y` 0; Legacy 0,0624 · figureScale).
+- **Tag → Pose + Ausdruck** (`js/ausdruck.js`): zehn kurze Tags, alte Namen aus
+  dialog.json übersetzt `tagName()`; dialog.json, Regelwerk und Dialog-Skill
+  bleiben unverändert. `CardController.setAusdruck(tag)` setzt Körper
+  (`poseFor` auf den geladenen Körpern, `reden`/`reden2` im Wechsel, `muede` →
+  neutral) und ruft `face.setAusdruck?.(tag)`; `ruhePose()` = idle + neutral.
+- **Gesicht** (`js/gesicht.js`, Schnittstelle wie `FaceAnimator` + `setAusdruck`):
+  Augen (zwei Bilder, gleiten über `js/blick.js` in der Blickgrenze), Brauen
+  (je Seite ein Bild, Zustände als Bewegung `BRAUEN_FORM`, „schief“ folgt dem
+  Blick), Mund (Ruhemund ↔ `offen`), Kopfgesten (`js/kopfGesten.js`). Tick im
+  Loop NACH `wander.tick` (Gesten addieren sich auf die Kopfhaltung).
+- **IdleWander mit Rig-Daten** (`this.v2 = !!nodes.rig`): Umschauen mit Augen
+  voraus (`IDLE.eyeLeadSec`), organisches Umorientieren zur Kamera
+  (`enterFaceCam`, `IDLE.cam*`, `headRelease*`), Kopf-Grenzen und Lauffeld aus
+  den Rig-Daten. Ohne Rig-Daten exakt der Stand Build 113 (Zufallsfolge gleich).
+- **Gesichtsmaske** (Ebene `maske`): Stencil — `maskeLeer` (ganze Leinwand,
+  Ref 0) → `maske` (alphaMap, alphaTest 0,5, Ref 1) → Augen/Brauen/Mund mit
+  `EqualStencilFunc`. Alle `transparent: true`, sonst greift `renderOrder`
+  nicht. AR: `XR8.run({ glContextConfig: { stencil: true } })` nur bei Figuren
+  mit Maske (die Engine legt den Kontext ohne Stencil an, ihr Renderer hat
+  `autoClear` aus — deshalb `maskeLeer`). **Am Gerät noch nicht geprüft**
+  (`docs/pruefschritte-manuell.md` 8). `KeepStencilOp` fehlt im schlanken
+  three-Bundle und wird nicht gebraucht (Standardwert der Materialien).
+- **Körper nach Bedarf:** `experience.js → benoetigtePosen(card)` — geladen
+  werden nur Körper, die ein Tag des Dialogs erreicht.
+- **Testkarte `karten/rig/`** (`?k=rig`): Master-Figur des Viewers als
+  Platzhalter (21 Ebenen, 169 KB, ≈ 14,8 MB Grafikspeicher), Dialog = Kopie von
+  Karte 000, Erkennungsbild und Vorschau zeigen auf `../000/…`. Erzeugt mit
+  `tools/master-figur-export.mjs` (liest die Zeichenfunktionen aus
+  `rig-viewer.html`, headless Chromium). Echte Figuren und ihr Export-Werkzeug
+  stehen aus.
+- Tests: `tests/rigV2.test.mjs` (Snapshots `rigV2.*.json`); `window.__detar`
+  trägt zusätzlich `face` und `wander`.
 
 ## Dialogsystem (seit Build 17, 2026-09-03)
 
@@ -223,8 +271,9 @@ synchron halten.
   Ausstieg als Kachel (`engine.exitQuestion()`). Link-Frage „link" ist seit
   Build 31 eine normale Frage im Thema `wege` (Reiter LINK, „Seite öffnen" →
   neuer Tab), freigeschaltet durch „bewerbung".
-- `config.js → POSES`: Emotion-Tag → Körper (idle/affirm/think), bis der Rig
-  die elf Posen liefert; die Posenliste der Karte hat Vorrang (s. „Engine und Karten"). `CHOREO`: continueDelayMs, collapseDelayMs,
+- `config.js → POSES`: kurzer Tag → Ersatzkörper (idle/affirm/think) für Figuren
+  im Format 2; Figuren im Rig V2 haben eigene Körper je Tag (s. „Figuren-Rig V2");
+  die Posenliste der Karte hat Vorrang (s. „Engine und Karten"). `CHOREO`: continueDelayMs, collapseDelayMs,
   collapseSec, livelyAfterMs (Lebendig-Phase nach dem Tippen, Build 108), trackingLostMs (Menü friert nach Verlust ein, Suchrahmen kommt),
   lostFadeMs/foundFadeMs (Szene aus-/einblenden, je 300 ms).
 - Randzustände: Kamera abgelehnt → `body.camera-denied` (eigener Bildschirm im
