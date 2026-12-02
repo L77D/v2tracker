@@ -1,0 +1,19 @@
+{
+  "format": 3,
+  "id": "rig",
+  "profession": "Elektroniker*in für Betriebstechnik",
+  "company": "Siemens",
+  "companyLogo": null,
+  "companyNeutral": "der Betrieb",
+  "idleReturnMs": 16000,
+  "vorschau": "../000/vorschau.jpg",
+  "figur": "figur/figur.json",
+  "designs": [
+    {
+      "id": "p04",
+      "name": "Testdruck P04 — 04_2809_1 (Erkennungsbild der Karte 000)",
+      "target": "../000/targets/p04.json",
+      "breiteMm": 63
+    }
+  ]
+}

@@ -47,6 +47,7 @@ export class CardController {
     this.pendingContinue = null;
     this.speaking = false;
     this.phase = "waiting";    // waiting → attract → intro → live → resting
+    this.redenZwei = true;     // Rig V2: Körpervariante reden2 im Wechsel (E33), beginnt mit reden
     this.setPose("idle");
   }
 
@@ -59,6 +60,7 @@ export class CardController {
     this.fx?.stop();
     this.bubble.hide();
     this.face.setTalking(false);
+    this.face.reset?.();
     this.engine.reset();
     this.menu.reset();
     this.setPose("idle");
@@ -154,7 +156,7 @@ export class CardController {
       this.speaking = true;
       this.wander.setAttending(!opts.first);
       this.face.setTalking(true);
-      this.setPose(poseFor(tag, this.data.figur?.posen));
+      this.setAusdruck(tag);
       // Anfangston nur auf Seite 1 (2026-10-14, Michael) — Weiterblättern bleibt still
       if (i === 0) sound.bubbleOpen();
       const label = pages.length > 1 ? (i + 1) + "/" + pages.length : ""; // Seitenzähler; Anzeige per TYPO.pageLabel (seit Build 30 aus)
@@ -269,7 +271,7 @@ export class CardController {
     this.face.setTalking(false);
     this.wander.setAttending(false);
     this.wander.setBusy(true);
-    this.setPose("idle");
+    this.ruhePose();
     // Karte gerade weg (Suchrahmen steht): Panel trägt gleich „Halte auf die Karte",
     // der mittige Hinweis geht (lostHintWanted ist im Ruhezustand false)
     this.menu.showIdle(this.searching);
@@ -325,10 +327,31 @@ export class CardController {
 
   /* ---- Posen / Lesezeit ---------------------------------------------------- */
   setPose(pose) {
-    // Körper je Pose aus der Karte (nodes.bodies, rig.js); unbekannt → idle
+    // Körper je Pose aus der Karte (nodes.bodies, rig.js); unbekannt → neutral
+    // (Rig V2) bzw. idle (Figuren im Format 2)
     const bodies = this.nodes.bodies;
-    const name = pose in bodies ? pose : "idle";
+    const name = pose in bodies ? pose : ("neutral" in bodies ? "neutral" : "idle");
     for (const [k, b] of Object.entries(bodies)) b.visible = k === name;
+  }
+  /* Der Dialog-Tag steuert Pose UND Ausdruck (Rig V2, Build 114, E5): Körper
+     über die Ersatzkette (config.js → poseFor, auf den geladenen Körpern),
+     Brauen/Mund/Blick/Kopfgeste über das Gesicht (js/gesicht.js). Figuren im
+     Format 2 haben kein setAusdruck — dort bleibt es bei der Pose. Bei
+     `reden` wechselt der Körper zwischen reden und reden2 (Variante, E33). */
+  setAusdruck(tag) {
+    const bodies = this.nodes.bodies;
+    let name = poseFor(tag, bodies);
+    if (name === "reden" && bodies.reden2) {
+      this.redenZwei = !this.redenZwei;
+      name = this.redenZwei ? "reden2" : "reden";
+    }
+    this.setPose(name);
+    this.face.setAusdruck?.(tag);
+  }
+  /* Ruhe: Grundpose und neutraler Ausdruck. */
+  ruhePose() {
+    this.setPose("idle");
+    this.face.setAusdruck?.("neutral");
   }
   /* Lesezeit nach dem Typewriter: Blase weg, Pose zurück auf idle — das Menü
      bleibt. Läuft nur im Hub, nie während ein Weiter-Schritt wartet. */
@@ -338,7 +361,7 @@ export class CardController {
     const delay = this.data.idleReturnMs ?? CHOREO.idleReturnMs;
     this.setT("idle", () => {
       if (this.phase !== "live" || this.speaking || this.pendingContinue) return;
-      this.setPose("idle");
+      this.ruhePose();
       this.wander.setBusy(false);
       this.wander.setAttending(false);
       this.face.setTalking(false);
@@ -356,7 +379,7 @@ export class CardController {
   scheduleLively() {
     this.setT("lively", () => {
       if (this.phase !== "live" || this.speaking) return;
-      this.setPose("idle");
+      this.ruhePose();
       this.wander.setLively(true);
     }, CHOREO.livelyAfterMs);
   }

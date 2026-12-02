@@ -1,0 +1,27 @@
+{
+  "leinwand": [576, 864],
+  "rig": {"posen": {"zeigen": {"zeigt": "rechts"}}},
+  "ebenen": {
+    "koerper_neutral": { "bild": "koerper_neutral.webp", "rect": [102, 282, 372, 582] },
+    "koerper_winken": { "bild": "koerper_winken.webp", "rect": [102, 41, 432, 823] },
+    "koerper_reden": { "bild": "koerper_reden.webp", "rect": [80, 280, 472, 584] },
+    "koerper_reden2": { "bild": "koerper_reden2.webp", "rect": [32, 282, 511, 582] },
+    "koerper_denken": { "bild": "koerper_denken.webp", "rect": [80, 282, 348, 582] },
+    "koerper_ja": { "bild": "koerper_ja.webp", "rect": [80, 255, 459, 609] },
+    "koerper_halten": { "bild": "koerper_halten.webp", "rect": [96, 282, 383, 582] },
+    "koerper_zucken": { "bild": "koerper_zucken.webp", "rect": [12, 279, 551, 585] },
+    "koerper_stolz": { "bild": "koerper_stolz.webp", "rect": [49, 282, 477, 582] },
+    "koerper_zeigen": { "bild": "koerper_zeigen.webp", "rect": [80, 42, 469, 822] },
+    "kopf": { "bild": "kopf.webp", "rect": [199, 93, 177, 211] },
+    "augen_neutral": { "bild": "augen_neutral.webp", "rect": [247, 193, 81, 29] },
+    "augen_zu": { "bild": "augen_zu.webp", "rect": [241, 203, 93, 16] },
+    "brauen_l": { "bild": "brauen_l.webp", "rect": [237, 176, 39, 19] },
+    "brauen_r": { "bild": "brauen_r.webp", "rect": [300, 176, 39, 19] },
+    "mund_neutral": { "bild": "mund_neutral.webp", "rect": [261, 252, 53, 28] },
+    "mund_froh": { "bild": "mund_froh.webp", "rect": [257, 253, 62, 31] },
+    "mund_offen": { "bild": "mund_offen.webp", "rect": [265, 248, 46, 31] },
+    "mund_rund": { "bild": "mund_rund.webp", "rect": [275, 249, 26, 35] },
+    "mund_unten": { "bild": "mund_unten.webp", "rect": [257, 249, 62, 20] },
+    "maske": { "bild": "maske.png", "rect": [203, 97, 169, 204] }
+  }
+}

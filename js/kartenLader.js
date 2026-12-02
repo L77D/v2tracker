@@ -19,9 +19,11 @@
    Zweite Grammatik nur für die Testdrucke (Build 80): ?karte=<design> (z. B.
    ?karte=p01) — Karte und Fassung ergeben sich aus dem Design.
 
-   FORMAT: daten.json trägt "format" (Nummer des Aufbaus; 2 = daten.json +
-   dialog.json, 1 = alte karte.json bis Build 71, nicht mehr unterstützt — es
-   gab keine gedruckten Karten). Die Engine versteht alle Formate bis
+   FORMAT: daten.json trägt "format" (Nummer des Aufbaus; 3 = Figur im Rig V2:
+   "figur" ist der Pfad einer figur.json mit Rig-Daten und zugeschnittenen
+   Ebenen, Build 114; 2 = daten.json + dialog.json mit Figur aus ganzen Ebenen
+   (posen, kopf, gesicht) — läuft unverändert weiter; 1 = alte karte.json bis
+   Build 71, nicht mehr unterstützt — es gab keine gedruckten Karten). Die Engine versteht alle Formate bis
    KARTEN_FORMAT; ändert sich der Aufbau, Nummer hochzählen und ältere Formate
    hier übersetzen — gedruckte Karten bleiben so lesbar.
 
@@ -33,7 +35,7 @@ import { prepareCard } from "./edition.js";
 export const KARTEN_DIR = "./karten/";
 const KATALOG_URL = KARTEN_DIR + "katalog.json";
 // Höchstes Kartenformat, das diese Engine liest (fehlt "format" → 1).
-export const KARTEN_FORMAT = 2;
+export const KARTEN_FORMAT = 3;
 const BREITE_MM_STANDARD = 63; // Druckspezifikation 63 × 88 mm
 
 /* JSON frisch holen (no-store wie bisher bei karten.json/Targets: Safari
@@ -42,6 +44,29 @@ async function holeJson(url) {
   const res = await fetch(url, { cache: "no-store" }); // (Patch-Anker build-lokal-prototyp.py — Wortlaut halten)
   if (!res.ok) throw new Error("HTTP " + res.status + ": " + url);
   return res.json();
+}
+
+/* Figur im Rig V2 (Format 3, Build 114): figur.json → { leinwand?, rig?,
+   ebenen: { <name>: { bild, rect: [x, y, w, h] } } } — rect in Pixeln der
+   Leinwand, bild relativ zur figur.json. Liefert die Figur für rig.js
+   ({ v2, rig, ebenen: {name: {url, rect}}, posen: {pose: url} }) oder einen
+   Fehlertext. Pflicht: koerper_neutral und kopf (docs/figur-rig.md). */
+export function figurV2(json, basisUrl) {
+  const ebenen = {};
+  const posen = {};
+  for (const [name, e] of Object.entries(json?.ebenen ?? {})) {
+    const r = e?.rect;
+    if (typeof e?.bild !== "string" || !Array.isArray(r) || r.length !== 4 || !r.every((n) => Number.isFinite(n)) || r[2] <= 0 || r[3] <= 0) {
+      return { fehler: "Ebene „" + name + "“ braucht bild und rect [x, y, w, h]" };
+    }
+    const url = new URL(e.bild, basisUrl).href;
+    ebenen[name] = { url, rect: r.slice() };
+    if (name.indexOf("koerper_") === 0) posen[name.slice(8)] = url;
+  }
+  for (const pflicht of ["koerper_neutral", "kopf"]) if (!ebenen[pflicht]) return { fehler: "Ebene „" + pflicht + "“ fehlt" };
+  const rig = { ...(json.rig ?? {}) };
+  if (Array.isArray(json.leinwand)) rig.leinwand = json.leinwand;
+  return { figur: { v2: true, rig, ebenen, posen } };
 }
 
 /* Karte laden und für die Edition vorbereiten. Liefert
@@ -97,13 +122,23 @@ export async function ladeKarte(params) {
     return { error: "Karte „" + id + "“ hat Format " + format + ", diese Engine liest bis Format " +
       KARTEN_FORMAT + " — Seite neu laden", ids: [] };
   }
-  if (!roh.figur?.posen?.idle) return { error: "Karte „" + id + "“ ohne Figur (figur.posen.idle fehlt)", ids: [] };
-
   // Relative Pfade gegen den Kartenordner auflösen
   const basis = new URL(ordner, location.href);
   const abs = (p) => (typeof p === "string" && p ? new URL(p, basis).href : p);
   const mapAbs = (o) => Object.fromEntries(Object.entries(o ?? {}).map(([k, v]) => [k, abs(v)]));
-  const figur = { ...roh.figur, posen: mapAbs(roh.figur.posen), kopf: abs(roh.figur.kopf), gesicht: mapAbs(roh.figur.gesicht) };
+  let figur;
+  if (typeof roh.figur === "string" && format >= 3) {
+    // Rig V2: "figur" = Pfad der figur.json im Kartenordner
+    let fj;
+    try { fj = await holeJson(ordner + roh.figur); }
+    catch (e) { return { error: "Figur nicht ladbar: " + ordner + roh.figur, ids: [] }; }
+    const f = figurV2(fj, abs(roh.figur));
+    if (f.fehler) return { error: "Karte „" + id + "“: Figur unvollständig (" + f.fehler + ")", ids: [] };
+    figur = f.figur;
+  } else {
+    if (!roh.figur?.posen?.idle) return { error: "Karte „" + id + "“ ohne Figur (figur.posen.idle fehlt)", ids: [] };
+    figur = { ...roh.figur, posen: mapAbs(roh.figur.posen), kopf: abs(roh.figur.kopf), gesicht: mapAbs(roh.figur.gesicht) };
+  }
 
   // Design (Kartenbild fürs Tracking) wählen: ?design=<id> (Test) oder das
   // erste Design der Fassung ("fassung": "firma" | "public", fehlt = "firma");

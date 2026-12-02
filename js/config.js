@@ -11,6 +11,8 @@
    Tracker von Branch main und gelten unter 8th Wall nur noch als Historie.
    ============================================================================= */
 
+import { tagName } from "./ausdruck.js";
+
 // SpeechBubble → TYPO
 export const TYPO = {
   fontFamily: '"Jersey 10", monospace',
@@ -39,19 +41,28 @@ export const TYPO = {
   pageLabel: false,         // Seitenzähler „1/3" in der Blase (Michael 2026-09-07: aus; Seiten + Weiter bleiben)
 };
 
-// Emotion-Tags der Kartendatei → heute vorhandene Körper (idle/affirm/think).
-// Zwischenlösung (03.09.2026), bis der Rig die elf Posen liefert — dann
-// entfällt die Tabelle, der Tag wird direkt zum Posennamen.
+// Dialog-Tag → Ersatzkörper für Figuren mit nur drei Körpern (Format 2, Karte
+// 000 und Demo: idle/affirm/think). Seit Build 114 (Rig V2, E26/E33) mit den
+// zehn kurzen Tags; die alten Tag-Namen aus dialog.json übersetzt tagName()
+// (js/ausdruck.js: erklaeren/zweihaendig → reden, bestaetigen → ja,
+// schulterzucken → zucken, erschoepft → muede) — die Zuordnung ist dieselbe wie
+// bis Build 113.
 export const POSES = {
-  neutral: "idle", erklaeren: "idle", halten: "idle", zweihaendig: "idle",
-  winken: "affirm", bestaetigen: "affirm", stolz: "affirm", zeigen: "affirm",
-  denken: "think", schulterzucken: "think", erschoepft: "think",
+  neutral: "idle", reden: "idle", halten: "idle",
+  winken: "affirm", ja: "affirm", stolz: "affirm", zeigen: "affirm",
+  denken: "think", zucken: "think", muede: "think",
 };
-// Seit Build 63: `posen` = Posenliste der Karte (daten.json → figur.posen).
-// Hat die Karte eine Pose mit genau diesem Namen (auch eine Sonderpose), gilt
-// sie; sonst die Zuordnung oben, falls die Karte diesen Körper hat; sonst idle.
-export const poseFor = (tag, posen = {}) =>
-  (tag in posen ? tag : (POSES[tag] in posen ? POSES[tag] : "idle"));
+// `posen` = Posenliste der Figur. Ersatzkette: Pose mit genau dem Tag-Namen
+// (auch eine Sonderpose der Karte) → kurzer Tag (Rig V2: eigener Körper je Tag)
+// → Ersatz aus POSES (drei Körper) → neutral (Rig V2; `muede` hat keinen
+// eigenen Körper) → idle.
+export const poseFor = (tag, posen = {}) => {
+  if (tag in posen) return tag;
+  const t = tagName(tag);
+  if (t in posen) return t;
+  if (POSES[t] in posen) return POSES[t];
+  return "neutral" in posen ? "neutral" : "idle";
+};
 
 // FaceAnimator → FACE
 export const FACE = {
@@ -59,6 +70,14 @@ export const FACE = {
   blinkIntervalMax: 5.0,
   blinkDuration: 0.12,
   talkFrameMs: 150,
+  // Rig V2 (Build 114, aus dem Rig-Viewer Fassung 13; wirken nur bei Figuren
+  // mit geteiltem Gesicht, js/gesicht.js, blick.js, kopfGesten.js)
+  gazeTauMs: 90,       // Augen gleiten mit dieser Zeitkonstante zum Blickziel (E18)
+  gestureSec: 0.5,     // Dauer eines Nickens; Kopfschütteln × 2,4
+  browGreetSec: 0.4,   // Brauen-Gruß: so lange „hoch", dann neutral
+  nodAmp: 0.24,        // Nicken (rad)
+  liftAmp: 0.16,       // Kopf gehoben bei „stolz" (rad)
+  shakeAmp: 0.32,      // Kopfschütteln (rad), ohne Tag (E23)
 };
 
 // IdleWander → IDLE
@@ -79,6 +98,14 @@ export const IDLE = {
   bopHoldMin: 1.5, bopHoldMax: 3.5, actionMin: 1.2, actionMax: 2.4,
   cameraFacingThreshold: 45, faceCamLerp: 0.12,
   lookChance: 0.6, walkChance: 0.4,
+  // Rig V2 (Build 114, E29/E30; wirken nur bei Figuren mit Rig-Daten):
+  eyeLeadSec: 0.25,        // Umschauen: Augen zuerst, der Kopf folgt nach dieser Zeit
+  // Umorientieren zur Kamera ist organisch — jedes Mal neu gewürfelt:
+  camFollowChance: 0.65,   // Wahrscheinlichkeit, dass der Kopf der Kamera folgt (Kopf führt, Körper holt nach)
+  camHoldMin: 1.0, camHoldMax: 3.0,   // so lange bleibt der Kopf danach bei der Kamera (s)
+  camGlanceChance: 0.35,   // danach kurzer Blick zur Seite, bevor der Kopf sich löst
+  headReleaseRate: 1.4,    // Kopf löst sich mit dieser Rate (1/s; sonst 6)
+  headReleaseSec: 2.5,     // so lange gilt die langsame Rate nach dem Lösen
 };
 
 // ActivationAnim → ACT

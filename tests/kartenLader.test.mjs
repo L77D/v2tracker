@@ -53,7 +53,7 @@ async function fall(query, { dateien = {}, lokal = false } = {}) {
 
 test("Konstanten", () => {
   assert.equal(KARTEN_DIR, "./karten/");
-  assert.equal(KARTEN_FORMAT, 2);
+  assert.equal(KARTEN_FORMAT, 3);
 });
 
 test("ladeKarte: alle URL-Fälle gegen den Snapshot von Build 110", async () => {
@@ -78,10 +78,17 @@ test("ladeKarte: alle URL-Fälle gegen den Snapshot von Build 110", async () => 
     dialog404: await fall("k=000", { dateien: { "karten/000/dialog.json": 404 } }),
     format1: await fall("k=000", { dateien: { "karten/000/daten.json": { ...daten, format: 1 } } }),
     format3: await fall("k=000", { dateien: { "karten/000/daten.json": { ...daten, format: 3 } } }),
+    format4: await fall("k=000", { dateien: { "karten/000/daten.json": { ...daten, format: 4 } } }),
     formatFehlt: await fall("k=000", { dateien: { "karten/000/daten.json": { ...daten, format: undefined } } }),
     ohneIdle: await fall("k=000", { dateien: { "karten/000/daten.json": { ...daten, figur: { ...daten.figur, posen: { think: "figur/body_react_think.webp" } } } } }),
     breiteFehlt: await fall("k=000", { dateien: { "karten/000/daten.json": { ...daten, designs: [{ id: "x", target: "targets/p04.json" }] } } }),
     lokalPrototyp: await fall("", { lokal: true }),
+    // Rig V2 (Format 3, Build 114): "figur" = Pfad der figur.json
+    kRig: await fall("k=rig"),
+    figur404: await fall("k=rig", { dateien: { "karten/rig/figur/figur.json": 404 } }),
+    figurOhneKopf: await fall("k=rig", { dateien: { "karten/rig/figur/figur.json": { ebenen: { koerper_neutral: { bild: "a.webp", rect: [0, 0, 10, 10] } } } } }),
+    figurRectKaputt: await fall("k=rig", { dateien: { "karten/rig/figur/figur.json": { ebenen: { kopf: { bild: "a.webp", rect: [0, 0, 10] } } } } }),
+    figurPfadInFormat2: await fall("k=rig", { dateien: { "karten/rig/daten.json": { ...lies("karten/rig/daten.json"), format: 2 } } }),
   };
   pruefeSnapshot("kartenLader.snapshot", faelle);
   // Eigenschaften, die der Snapshot nur implizit trägt:
@@ -91,4 +98,11 @@ test("ladeKarte: alle URL-Fälle gegen den Snapshot von Build 110", async () => 
   assert.equal(faelle.k000.ergebnis.card.edition, "firma");
   assert.ok(faelle.k000.ergebnis.card.figur.posen.idle.startsWith("https://x.test/v2tracker/karten/000/"));
   assert.ok(faelle.k_vor_karte.fetches.every((f) => f.endsWith("[no-store]")));
+  const rig = faelle.kRig.ergebnis.card.figur;
+  assert.equal(rig.v2, true);
+  assert.equal(rig.ebenen.kopf.url, "https://x.test/v2tracker/karten/rig/figur/kopf.webp");
+  assert.equal(rig.posen.neutral, rig.ebenen.koerper_neutral.url);
+  assert.deepEqual(rig.rig.leinwand, [576, 864]);
+  assert.ok(faelle.kRig.ergebnis.design.targetUrl.endsWith("/karten/000/targets/p04.json"));
+  for (const k of ["figur404", "figurOhneKopf", "figurRectKaputt", "figurPfadInFormat2", "format4"]) assert.ok(faelle[k].ergebnis.error, k);
 });
