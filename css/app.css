@@ -368,7 +368,11 @@ body.launched .splash { display: none; }
   padding: 24px 40px;
   flex: 0 0 auto;
 }
-.company-box > img { display: block; max-width: 100%; max-height: 100%; }
+/* Logo auf 60 % der bisherigen Darstellung (Build 121, Michael 2026-12-04):
+   beide Grenzen auf 60 % der Innenfläche (322 × 144) → jedes Logo, ob durch
+   Breite oder Höhe begrenzt, erscheint mit 60 % seiner Größe aus Build 120
+   (Siemens 400 × 72: 322 → 193 px breit) */
+.company-box > img { display: block; max-width: 60%; max-height: 60%; }
 /* Firmenname als Text, wenn die Karte kein Logo mitbringt (Figma-Platzhalter
    „Firmenlogo": Jersey 10, 52 px, schwarz) */
 .company-text {
