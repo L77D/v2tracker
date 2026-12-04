@@ -30,7 +30,6 @@
   --d-font-support:    "Silkscreen", "Jersey 10", monospace;
   --d-support-lg:      22px;   /* Hinweise „Halte auf die Karte", „Karte gefunden" (26 lief bei 390 px über den Rand) */
   --d-support-md:      20px;   /* Kopfzeile „Was interessiert dich?", Thementitel */
-  --d-support-splash:  30px;   /* „Du scannst" / „bei" */
 
   /* --- Farben (Figma, gemessen 2026-09-03) ----------------------------------
      Kasten-HINTERGRÜNDE der Pixel-Halos stehen NICHT hier, sondern als
@@ -80,7 +79,10 @@ html, body {
 .px-reiter--link    { filter: url(#px-23b6f5-5); }
 .px-title           { filter: url(#px-171717-10); }
 .px-back            { filter: url(#px-000000-8); }
-.px-jobsar          { filter: url(#px-3aa1cd-4); }
+/* Splash (Build 119, Figma new_landing: Textkonturen OUTSIDE/MITER) */
+.px-kicker          { filter: url(#px-3aa1cd-5); }   /* „Du scannst"/„bei": Kontur 5 in Grundblau, deckt das Raster ab */
+.px-beruf           { filter: url(#px-171717-6); }   /* Berufsname: Kontur 6,47 */
+.px-avatar          { filter: url(#px-ffffff-4); }   /* „AR-Avatar": blau mit weißer Kontur 4 */
 
 /* --- Punktraster als Ebene (Maske aus gekacheltem SVG-Rect, zweite Lage um
    die halbe Kachel versetzt). Punkt = 1/22 der Kachel = 2 px bei 44 px. ---- */
@@ -270,8 +272,13 @@ body.wieder-suchen #scanFrame { animation: d-fade-in 300ms ease-out; }
 #lostHint .support-icon { margin-left: 20px; }
 
 /* ============================================================================
-   SPLASH — Vollbild-Startscreen (mock_0): Blau, gelbes Raster, weißes Band
-   mit Logo, „Du scannst" / Berufsname / „bei" / Firmenlogo, „SCAN STARTEN".
+   SPLASH — Vollbild-Startscreen. Build 119 (Michael 2026-12-04) nach Figma
+   „DETAR" Frame new_landing (1016:744, 402 px breit): Blau mit gelbem,
+   driftendem Punktraster (bleibt, Michael), Kopfzeile DET-Logo weiß +
+   „AR-Avatar", „Du scannst" / Berufsname gelb / „bei", Firmenlogo auf weißem
+   Band über die ganze Breite (192 hoch), Knopf „Starten" magenta.
+   Abstände aus dem Frame (y relativ zur Statusleiste 62): Kopf 26, Mitte
+   74 darunter, Band 16 unter „bei", Knopf 46 unter dem Band, 59 bis unten.
    ============================================================================ */
 .splash {
   background-color: var(--d-blau);
@@ -283,87 +290,92 @@ body.wieder-suchen #scanFrame { animation: d-fade-in 300ms ease-out; }
   align-items: center;
   text-align: center;
   box-sizing: border-box;
-  padding: calc(24px + env(safe-area-inset-top)) 0
-           calc(40px + env(safe-area-inset-bottom)) 0;
+  padding: calc(26px + env(safe-area-inset-top)) 0
+           calc(59px + env(safe-area-inset-bottom)) 0;
   overflow: hidden;
 }
 body.launched .splash { display: none; }
 .splash.d-dots::before { z-index: 0; }
 
-/* Weißes Band mit Logo „DEIN ERSTER TAG · Jobs.AR" (Figma 449:1896: 110 hoch) */
-.splash-band {
+/* Kopfzeile (Figma: Logo 32/88 106×62, „AR-AVATAR" rechts 33 vom Rand,
+   beide auf gleicher Mitte) */
+.splash-head {
   position: relative;
   z-index: 1;
   width: 100%;
-  height: 110px;
-  background: #fff;
+  max-width: 402px;
+  box-sizing: border-box;
+  padding: 0 33px 0 32px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   flex: 0 0 auto;
 }
-.splash-logo { position: relative; width: 89px; height: 66px; }
-.splash-logo > img { position: absolute; left: 0; top: 0; width: 89px; height: 52px; display: block; }
-.splash-jobsar {
-  position: absolute;
-  left: 53px;
-  top: 43px;
+.splash-det { display: block; width: 106px; height: 62px; flex: 0 0 auto; }
+.splash-avatar {
   font-family: var(--d-font);
-  font-size: 23.5px;
+  font-size: 47px;
   line-height: 0.69;
-  color: #fff;
+  padding-top: 6px;          /* Jersey sitzt bei 0.69 hoch — optisch auf die Logo-Mitte */
+  text-transform: uppercase;
+  color: var(--d-blau);
   white-space: nowrap;
 }
 
-/* Mittlerer Block (Figma 449:1186: 334 breit, gap 24) */
+/* Mittlerer Block (Figma: 334 breit; „Du scannst" 224, Berufsname 271,
+   „bei" 341 — Lücken 15/17) */
 .splash-center {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   width: 334px;
   max-width: calc(100% - 40px);
-  margin-top: 34px;
+  margin-top: 74px;
   flex: 0 0 auto;
 }
 .splash-kicker {
-  font-family: var(--d-font-support);
-  font-size: var(--d-support-splash);
+  font-family: var(--d-font);
+  font-size: 32px;
   line-height: 1;
-  letter-spacing: -0.12em;
+  text-transform: uppercase;
   color: #fff;
   margin: 0;
 }
 .card-name {
   font-family: var(--d-font);
+  font-weight: normal;
   font-size: 43px;
-  line-height: 0.78;
-  color: #fff;
-  margin: 0;
+  line-height: 0.69;
+  color: #ffff00;            /* Figma: reines Gelb (nicht --d-gelb) */
+  margin: -4px 0 0;          /* Figma: Kontur 15 unter „Du scannst" (gap 16 minus Überstand) */
   text-wrap: balance;
 }
+/* Firmenlogo: weißes Band über die ganze Breite (Figma 0/389, 402×192) */
 .company-box {
-  width: 222px;
-  height: 111px;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 192px;
+  margin-top: 16px;
   box-sizing: border-box;
-  background: var(--d-grau);
-  border: 6px solid #fff;
+  background: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 16px;
+  padding: 24px 40px;
+  flex: 0 0 auto;
 }
 .company-box > img { display: block; max-width: 100%; max-height: 100%; }
-/* Firmenname als Text, wenn die Karte kein Logo mitbringt (kein Mockup —
-   abgeleitet: Support-Schrift weiß, wie der Platzhalter „Firmenlogo") */
+/* Firmenname als Text, wenn die Karte kein Logo mitbringt (Figma-Platzhalter
+   „Firmenlogo": Jersey 10, 52 px, schwarz) */
 .company-text {
-  font-family: var(--d-font-support);
-  font-size: 22px;
-  line-height: 1;
-  letter-spacing: -0.12em;
-  color: #fff;
+  font-family: var(--d-font);
+  font-size: 52px;
+  line-height: 0.9;
+  color: #000;
   text-wrap: balance;
 }
 .company-box > img[hidden], .company-text[hidden] { display: none; }
@@ -384,10 +396,10 @@ body.public #companyKicker, body.public .company-box { display: none; }
   gap: 16px;
   width: 100%;
   flex: 1 1 auto;
-  padding-bottom: 70px;
+  padding-top: 46px;         /* Mindestabstand zum Band (Figma 46) */
 }
 /* Gelber Pixel-Knopf (Figma 448:1141): Rand 7, Schattenblock −9/+8, Jersey-10-
-   Beschriftung mit Pixel-Halo. Gemeinsamer Baustein für „Scan starten",
+   Beschriftung mit Pixel-Halo. Gemeinsamer Baustein für „Starten" (dort magenta, .d-btn--start),
    „Neu laden" (Kamera abgelehnt) und „Link kopieren" (Vorabprüfung). */
 .d-btn {
   box-sizing: border-box;
@@ -417,10 +429,14 @@ body.public #companyKicker, body.public .company-box { display: none; }
 }
 #launchButton > span {
   font-size: 43px;
-  letter-spacing: 0.5px;
-  word-spacing: 10px;       /* Wortabstand > 2×Halo-Radius → ein Kasten pro Wort (Mockup) */
+  letter-spacing: 0.86px;   /* Figma 2 % */
   padding: 6px 0 0;
 }
+/* Start-Knopf (Build 119, Figma new_landing): magenta; Rand und
+   Schattenblock wie .d-btn. Build 120 (Michael 2026-12-04): Schrift weiß mit
+   schwarzer Kontur 4 (vorher reines Gelb ohne Halo) */
+.d-btn--start { background: #ff0062; }
+.d-btn--start > span { color: #fff; filter: url(#px-000000-4); }
 
 /* Ladezustand: Button → Spinner */
 #launchButton:disabled {
@@ -467,7 +483,16 @@ body.public #companyKicker, body.public .company-box { display: none; }
 
 @media (max-width: 380px) {
   .card-name { font-size: 36px; }
-  :root { --d-support-splash: 26px; }
+  .splash-head { padding: 0 20px; }
+  .splash-avatar { font-size: 40px; }
+}
+/* Niedrige Bildschirme (z. B. iPhone SE mit Browserleisten): Abstände und
+   Band zusammenschieben, damit „Starten" sichtbar bleibt */
+@media (max-height: 700px) {
+  .splash-center { margin-top: 28px; }
+  .company-box { height: 140px; padding: 16px 40px; }
+  .company-text { font-size: 44px; }
+  .splash-cta { padding-top: 28px; }
 }
 
 /* ============================================================================
