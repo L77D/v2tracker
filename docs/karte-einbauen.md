@@ -47,3 +47,25 @@ Nummer: `karten/001/`, Aufruf `?k=001`.
    `docs/kartendesigns.md`.
 4. Prüfseite mit `?k=<id>` laufen lassen — keine Fehler.
 5. Am Handy durchspielen: Schulfassung (`?k=<nr>`), Business-Fassung (`?k=<nr>B`) und Public-Fassung (`?k=<nr>P`).
+
+## Skill „detar-karte“: kennt die Schulfassung noch nicht (Stand 2026-12-04)
+
+Der Skill „detar-karte“ (Claude-Plugin; baut und prüft eine Karte für
+`L77D/detar-temp`) ist auf dem Stand vor Build 116 und kennt nur die Fassungen
+`firma` und `public`. Seine Quelle liegt in keinem der Repos (laut seinem
+README unter `detar-temp/.claude/skills/detar-karte/`, dort gibt es das
+Verzeichnis nicht) — er muss dort nachgezogen werden, wo das Plugin gepflegt
+wird. Bis dahin gilt:
+
+| Stelle im Skill | Stand | Soll |
+|---|---|---|
+| `scripts/check-card.mjs`, Prüfung der Designs („fassung must be "firma" or "public"“) | meldet `"fassung": "schule"` als **Fehler** — Karte 001 in `detar-temp` fällt damit durch | `schule`, `firma`, `public` zulassen |
+| `scripts/check-card.mjs`, Warnung „No design with fassung "firma" — ?k=<id> falls back to the first design“ | geht davon aus, dass `?k=<nr>` die Firmenfassung ist | `?k=<nr>` = Schule (Design `schule`), `?k=<nr>B` = Business (Design `firma`), `?k=<nr>P` = Public; je Fassung warnen, wenn ihr Design fehlt |
+| `scripts/check-card.mjs`, Warnung zur Karten-Id („the public edition ?k=<nr>P only works for numbers“) | nennt nur P | auch B gilt nur hinter einer Nummer; Karten mit Namen laufen als Firmenfassung |
+| `SKILL.md` („The first design in the list is the default for ?k=<id>“, „A public edition needs … a second design“) | zwei Fassungen | drei Fassungen, je ein Kartenbild; Standard für `?k=<nr>` ist das erste Design mit `"fassung": "schule"` |
+| `references/formate.md`, `designs[]` (`fassung`: `firma` \| `public`) und das Beispiel | zwei Werte | `schule` \| `firma` \| `public` |
+
+Solange der Skill nicht angepasst ist: den Fehler zu `"fassung": "schule"`
+als bekannt übergehen und die Karte mit `tools/kartenpruefung.html` bzw. den
+Tests dieses Repos prüfen — die kennen alle drei Fassungen. Regeln der Engine:
+`CLAUDE.md` → „Editionen“.
