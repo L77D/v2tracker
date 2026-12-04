@@ -24,11 +24,15 @@ Nummer: `karten/001/`, Aufruf `?k=001`.
    | `idleReturnMs` | Haltezeit nach einem Text, Standard 16000 |
    | `vorschau` | `vorschau.jpg` (Kartenbild für `?desktop`) |
    | `figur` | `posen` (Pose → Bild, `idle` Pflicht), `kopf`, `gesicht` (`neutral`, `blink`, `talk`) — Format 2. Format 3 (Rig V2, Build 114): Pfad der `figur.json`, s. `docs/figur-rig.md` |
-   | `designs` | je Fassung ein Erkennungsbild: `id`, `fassung` (`firma`/`public`), `name`, `target`, `breiteMm` (63), `qr` (nur Testdrucke: Link wie im gedruckten QR-Code), `notiz` |
+   | `designs` | je Fassung ein Erkennungsbild: `id`, `fassung` (`schule`/`firma`/`public`, fehlt = `firma`), `name`, `target`, `breiteMm` (63), `qr` (nur Testdrucke: Link wie im gedruckten QR-Code), `notiz` |
 
    - Pfade gelten relativ zum Kartenordner `karten/<nr>/`.
-   - `?k=<nr>` nimmt das erste Design mit `"fassung": "firma"`, `?k=<nr>P` das
-     erste mit `"fassung": "public"` (Karte ohne Logo). Seriennummern gehören
+   - Drei Fassungen, drei Kartenbilder (seit Build 116): `?k=<nr>` nimmt das
+     erste Design mit `"fassung": "schule"` (Schulkarte: ohne Link-Frage, ohne
+     Firmenblock im Splash), `?k=<nr>B` das erste mit `"fassung": "firma"`
+     (Business: Logo und Link-Frage), `?k=<nr>P` das erste mit
+     `"fassung": "public"` (Karte ohne Logo, neutrale Texte). Fehlt das Design
+     einer Fassung, gilt das erste Design der Karte. Seriennummern gehören
      nicht hierher — sie sind nur intern vermerkt (Projektordner).
    - Figur: Die Ebenen kommen direkt aus dem Grafikprogramm in `figur/` — WebP
      mit Transparenz, alle Ebenen auf derselben Fläche 768 × 1152 px
@@ -42,4 +46,4 @@ Nummer: `karten/001/`, Aufruf `?k=001`.
 3. Karte in `karten/katalog.json` eintragen. Kartenbilder fürs Tracking:
    `docs/kartendesigns.md`.
 4. Prüfseite mit `?k=<id>` laufen lassen — keine Fehler.
-5. Am Handy durchspielen, Firmenfassung (`?k=<nr>`) und Public-Fassung (`?k=<nr>P`).
+5. Am Handy durchspielen: Schulfassung (`?k=<nr>`), Business-Fassung (`?k=<nr>B`) und Public-Fassung (`?k=<nr>P`).

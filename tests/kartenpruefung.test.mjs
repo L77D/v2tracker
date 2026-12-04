@@ -52,6 +52,9 @@ test("Pflichtfelder und Pflichtfragen", () => {
 test("Nur vorgesehene Felder (A11), je Datei", () => {
   fehlerMit(pruefe(({ dialog }) => { dialog._hinweis = "Notiz"; }), "dialog.json: Feld „_hinweis“ ist nicht vorgesehen");
   fehlerMit(pruefe(({ daten }) => { daten.quelle = "x"; }), "daten.json: Feld „quelle“");
+  // Build 116: Fassung eines Designs ist schule, firma oder public
+  fehlerMit(pruefe(({ daten }) => { daten.designs[0].fassung = "business"; }), "fassung „business“ gibt es nicht");
+  assert.deepEqual(pruefe(({ daten }) => { daten.designs[0].fassung = "schule"; }).fehler, []);
   fehlerMit(pruefe(({ dialog }) => { frage(dialog, "was").notiz = "x"; }), "Frage was: Feld „notiz“");
   // Ohne `dateien`: nur Dialogteil → Kartenfelder gelten als fremd
   const { dialog } = prototypKarte();
@@ -201,6 +204,12 @@ test("lesefassung: Firma mit Firma und Link, Public ohne beides", () => {
   assert.ok(!pub.some((e) => (e.notiz ?? "").includes("öffnet die Seite")));
   assert.ok(pub.every((e) => !/siemens|\{firma\}/i.test(e.text ?? "")));
   assert.equal(firma.length, pub.length + 1);
+  // Schule (Build 116): Firmentexte ohne die Link-Frage
+  const schule = lesefassung(karte, { fassung: "schule" });
+  assert.equal(schule.length, firma.length - 1);
+  assert.ok(schule[0].text.includes("Siemens"));
+  assert.ok(!schule.some((e) => (e.notiz ?? "").includes("öffnet die Seite")));
+  assert.deepEqual(lesefassung(karte, { fassung: "public" }), pub);
   assert.ok(firma.some((e) => e.art === "option"));
   assert.equal(firma.at(-1).titel, "Standard");
 });

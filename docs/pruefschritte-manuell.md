@@ -32,6 +32,8 @@ Antwort „bewerbung“ schaltet „Zeig mir die Seite“ (Reiter LINK) frei. An
 - Wiederfinden: Rahmen und Hinweis sofort weg, Menü bedienbar.
 
 ## 4. Editionen und Testdrucke
+- `?k=000` (Schule, seit Build 116): Splash ohne „bei“ und Firma; Begrüßung MIT „Siemens“; keine Link-Frage im Thema „Wie man reinkommt“; `?stats` zeigt „Schule“.
+- `?k=000B` (Business): Splash mit Firma; Link-Frage vorhanden („Seite öffnen“ → neuer Tab); `?stats` zeigt „Firma“.
 - `?k=000P`: Splash ohne „bei“ und Firma; Begrüßung ohne „Siemens“; keine Link-Frage; `?stats` zeigt „PUBLIC“.
 - `?karte=p07`: lädt Karte 000 mit Design p07 (Firma).
 

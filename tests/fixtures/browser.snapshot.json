@@ -19,6 +19,24 @@
    ]
   },
   "index.html?k=000": {
+   "body": "ohne-firma",
+   "cardName": "Elektroniker*in für Betriebstechnik",
+   "companyText": "",
+   "logoHidden": true,
+   "err": "",
+   "errSichtbar": "",
+   "startKnopfAus": false,
+   "marke": "",
+   "markeKlassen": "",
+   "pfTitel": "Bitte im Browser öffnen",
+   "pfText": "",
+   "pfUrl": "",
+   "preload": [
+    "./vendor/8thwall/xr.js"
+   ],
+   "konsole": []
+  },
+  "index.html?k=000B": {
    "body": "",
    "cardName": "Elektroniker*in für Betriebstechnik",
    "companyText": "Siemens",
@@ -37,7 +55,7 @@
    "konsole": []
   },
   "index.html?k=000P": {
-   "body": "public",
+   "body": "ohne-firma public",
    "cardName": "Elektroniker*in für Betriebstechnik",
    "companyText": "",
    "logoHidden": true,
@@ -145,9 +163,9 @@
    ]
   },
   "index.html?k=000&tracker=alt": {
-   "body": "",
+   "body": "ohne-firma",
    "cardName": "Elektroniker*in für Betriebstechnik",
-   "companyText": "Siemens",
+   "companyText": "",
    "logoHidden": true,
    "err": "",
    "errSichtbar": "",
@@ -163,9 +181,9 @@
    "konsole": []
   },
   "index.html?k=000&tracker=foo": {
-   "body": "",
+   "body": "ohne-firma",
    "cardName": "Elektroniker*in für Betriebstechnik",
-   "companyText": "Siemens",
+   "companyText": "",
    "logoHidden": true,
    "err": "",
    "errSichtbar": "",
@@ -181,9 +199,9 @@
    "konsole": []
   },
   "index.html?k=000&tracker=8lerp&dev": {
-   "body": "",
+   "body": "ohne-firma",
    "cardName": "Elektroniker*in für Betriebstechnik",
-   "companyText": "Siemens",
+   "companyText": "",
    "logoHidden": true,
    "err": "",
    "errSichtbar": "",
@@ -221,8 +239,10 @@
  },
  "karten.html": {
   "titel": "DETAR — Kartendesigns",
-  "qr": 37,
+  "qr": 38,
   "links": [
+   "./?k=000&stats",
+   "./?k=000&stats",
    "./?karte=p04&stats",
    "./?karte=p04&stats",
    "./?karte=p01&stats",
@@ -280,11 +300,9 @@
    "./?karte=p28&stats",
    "./?karte=p28&stats",
    "./?karte=p29&stats",
-   "./?karte=p29&stats",
-   "./?karte=p30&stats",
-   "./?karte=p30&stats"
+   "./?karte=p29&stats"
   ],
-  "text": "DETAR — Kartendesigns Quelle: karten/katalog.json + karten/<id>/daten.json (designs) · QR-Code scannen oder „Starten\" tippen → App mit ?k=<karte> (Firmenfassung) bzw. ?k=<karte>P (Public-Fassung); &design=<design> nur bei einem anderen als dem Standard-Design der Fassung (kürzerer QR-Code). Testdrucke (Feld qr) zeigen den Link wie gedruckt, z. B. ?karte=p01. Zusatz-Flags im Link: stats (Diagnose) ",
+  "text": "DETAR — Kartendesigns Quelle: karten/katalog.json + karten/<id>/daten.json (designs) · QR-Code scannen oder „Starten\" tippen → App mit ?k=<karte> (Schule), ?k=<karte>B (Business = Firmenfassung) bzw. ?k=<karte>P (Public); Karten mit Namen statt Nummer (Testkarten) kennen nur die Firmenfassung ohne Buchstaben; &design=<design> nur bei einem anderen als dem Standard-Design der Fassung (kürzerer QR-C",
   "konsole": []
  },
  "tools/kartenpruefung.html?k=000": {
@@ -298,7 +316,7 @@
    "Rig V2 — Testkarte mit der Master-Figur (Dialog und Erkennungsbild der Karte 000) (rig)",
    "Prüfen"
   ],
-  "zeichen": 13950,
+  "zeichen": 14051,
   "konsole": []
  },
  "desktop": {
@@ -346,7 +364,7 @@
   "nachStart": {
    "phase": "attract",
    "menu": "attract",
-   "body": "phone-framed launched",
+   "body": "phone-framed ohne-firma launched",
    "panel": "detar-panel d-dots detar-panel--support",
    "kacheln": [],
    "support": "Karte gefunden→ Tipp sie an!",
@@ -358,7 +376,7 @@
   "nachTap": {
    "phase": "live",
    "menu": "speaking",
-   "body": "phone-framed launched",
+   "body": "phone-framed ohne-firma launched",
    "panel": null,
    "kacheln": [],
    "support": null,
@@ -370,7 +388,7 @@
   "thema": {
    "phase": "live",
    "menu": "speaking",
-   "body": "phone-framed launched",
+   "body": "phone-framed ohne-firma launched",
    "panel": null,
    "kacheln": [],
    "support": null,
@@ -382,7 +400,7 @@
   "antwortLaeuft": {
    "phase": "live",
    "menu": "speaking",
-   "body": "phone-framed launched",
+   "body": "phone-framed ohne-firma launched",
    "panel": null,
    "kacheln": [],
    "support": null,
@@ -394,7 +412,7 @@
   "antwortFertig": {
    "phase": "live",
    "menu": "themen",
-   "body": "phone-framed launched",
+   "body": "phone-framed ohne-firma launched",
    "panel": "detar-panel d-dots detar-panel--reveal detar-panel--reveal-in",
    "kacheln": [
     "THEMAAlltag im Job",

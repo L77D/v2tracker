@@ -50,8 +50,8 @@ export function pruefeDialog(dialog, { firma = "", final = false } = {}) {
 }
 
 const ohneTags = (t) => String(t ?? "").replace(/<[^>]*>/g, "");
-function leseMarkdown(dialog, publicMode, firma) {
-  const bl = lesefassung(dialog, { publicMode, firma });
+function leseMarkdown(dialog, fassung, firma) {
+  const bl = lesefassung(dialog, { fassung, firma });
   return bl.map((b, i) => {
     if (b.art === "thema") return "\n### " + b.titel + "\n";
     const notiz = b.notiz ? " _(" + b.notiz + ")_" : "";
@@ -68,15 +68,21 @@ export function lesefassungMarkdown(dialog, { firma = "", ergebnis = null } = {}
   return [
     "# Lesefassung",
     "",
-    "## Neutrale Fassung (so sieht eine Schule die Karte)",
+    "## Neutrale Fassung (Public, ?k=<nr>P)",
     "",
     "Vor der Abnahme einmal ganz lesen: Verrät irgendetwas den Betrieb? Verweist etwas auf eine Seite, die es hier nicht gibt?",
     "",
-    leseMarkdown(dialog, true, firma),
+    leseMarkdown(dialog, "public", firma),
     "",
-    "## Firmenfassung",
+    "## Firmenfassung (Business, ?k=<nr>B)",
     "",
-    leseMarkdown(dialog, false, firma),
+    leseMarkdown(dialog, "firma", firma),
+    "",
+    "## Schulfassung (?k=<nr>)",
+    "",
+    "Die Firmenfassung ohne die Link-Frage — so sieht eine Schule die Karte. Kündigt ein Text eine Seite an, die sich hier nicht öffnen lässt?",
+    "",
+    leseMarkdown(dialog, "schule", firma),
     "",
     "## Länge je Text",
     "",

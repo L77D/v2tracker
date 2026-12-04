@@ -1,6 +1,6 @@
 # CLAUDE.md — DETAR WebAR
 
-Stand: 2026-12-04 · Build 115 (Haupt-Repo `L77D/v2tracker`: 8th Wall + Entschlackung + Production-Härtung + Editionen (?k=<nr>P) + Kartendesigns + Schwerkraft-Schiedsrichter gegen den Pose-Flip + Refactoring Stufe 1/2 + Handheld-Messwerkzeug in ?stats + Engine/Karten getrennt: karten/<id>/ per ?k + fester Font-Zeichensatz + Regelwerk/Prüfseite für Kartendialoge, Public-Texte + 35 Testdrucke p01–p35 als Designs mit ?karte=<design> + AR-Szene figureScale 0.5, Handy-Icon doppelt + Doku-Verweise auf den Projektordner + Tests `node --test` für die reinen Module = Refactoring Stufe 3a + main.js zerlegt in arSession/experience/tapInput/figureJump = Stufe 3b + PoseStabilizer in Stufen mit `snapshot()` und Goldstandard-Test = Stufe 3c + Schalter als Booleans, `applyTuning()` übersetzt alte Presets = Stufe 3d + Controller ohne DOM, `syncCssVars` beim Menü = Stufe 3e + Tracker-Varianten parallel im Code: `js/tracker.js` messgetrieben, Auswahl `?tracker=<name>` / `STAB.tracker` über `js/trackerWahl.js`, Nulllinie `8roh` + Karte 000: Standard-Design `p04`, `card` und `tarn` aussortiert, `SCENE.cardAspect` 1,40 + Tracking-Verlust: Szene faded (`js/sceneFade.js`), Suchrahmen + „Halte auf die Karte" nach 1,5 s, Eck-Marker bleiben mit der Figur) + Sprechblase billboardet auch in der Neigung (`CHOREO.bubblePitchMax` 70°) + Tracker-Variante `8lerp` = 8roh + Lerp/Slerp + Schiedsrichter + Tracker-Marke oben rechts bei `?tracker=` + Skill „detar-dialog“: Dialog-Generierung samt Prüfprogramm ohne Browser für eine fremde Claude-Session + Animalese-Stimme raus, Anfangston je Antwort + Antworten stehen doppelt so lange mit Lebendig-Phase (Gewichtsverlagerung seit Build 109 wieder raus) + Lauffeld: ganze Figur bleibt auf der Karte + Standard-Tracker `8lerp` (Build 110) + Refactoring 2026-10-15: Characterization Tests + Browser-Snapshot, Tracker alt/neu/8roh ins Archiv `archiv/tracker-varianten/`, tote Reste raus, STAB auf 8lerp-Werte reduziert (Build 111) + Fehlerjagd 2026-10-28: Wiedereinstieg während des Einklappens, Rückfrage nach Link-Antwort, click-Fallback prüft Weg/Dauer, kein Tap bei verlorener Karte, karten.html-Public-Kachel (Build 112) + keine iOS-Bewegungsabfrage mehr: Schiedsrichter mit Bildschirm-Oben-Prior (`Q_SCREEN_UP`), Gyro-Lage nur wo frei (Android), Technik-Zeile auf „Ohne Kamera geht's nicht“ (Build 113) + Rig V2 aus `L77D/detar-rig-viewer`: Kartenformat 3 mit `figur.json`, zugeschnittene Ebenen, Gesicht in Kanälen, Gesichtsmaske per Stencil, Ausdruck je Tag, Blick, Kopfgesten, Testkarte `rig` (Build 114) + Stencil-Test nach der Szene aus: Kamerabild fror bei Figuren mit Gesichtsmaske ein (Build 115) · Ausgeliefert (`main`): https://l77d.github.io/v2tracker/ · Veraltet/Archiv: `L77D/detar` (Build 33, MindAR, https://l77d.github.io/detar)
+Stand: 2026-12-04 · Build 116 (Haupt-Repo `L77D/v2tracker`: 8th Wall + Entschlackung + Production-Härtung + Editionen (?k=<nr>P) + Kartendesigns + Schwerkraft-Schiedsrichter gegen den Pose-Flip + Refactoring Stufe 1/2 + Handheld-Messwerkzeug in ?stats + Engine/Karten getrennt: karten/<id>/ per ?k + fester Font-Zeichensatz + Regelwerk/Prüfseite für Kartendialoge, Public-Texte + 35 Testdrucke p01–p35 als Designs mit ?karte=<design> + AR-Szene figureScale 0.5, Handy-Icon doppelt + Doku-Verweise auf den Projektordner + Tests `node --test` für die reinen Module = Refactoring Stufe 3a + main.js zerlegt in arSession/experience/tapInput/figureJump = Stufe 3b + PoseStabilizer in Stufen mit `snapshot()` und Goldstandard-Test = Stufe 3c + Schalter als Booleans, `applyTuning()` übersetzt alte Presets = Stufe 3d + Controller ohne DOM, `syncCssVars` beim Menü = Stufe 3e + Tracker-Varianten parallel im Code: `js/tracker.js` messgetrieben, Auswahl `?tracker=<name>` / `STAB.tracker` über `js/trackerWahl.js`, Nulllinie `8roh` + Karte 000: Standard-Design `p04`, `card` und `tarn` aussortiert, `SCENE.cardAspect` 1,40 + Tracking-Verlust: Szene faded (`js/sceneFade.js`), Suchrahmen + „Halte auf die Karte" nach 1,5 s, Eck-Marker bleiben mit der Figur) + Sprechblase billboardet auch in der Neigung (`CHOREO.bubblePitchMax` 70°) + Tracker-Variante `8lerp` = 8roh + Lerp/Slerp + Schiedsrichter + Tracker-Marke oben rechts bei `?tracker=` + Skill „detar-dialog“: Dialog-Generierung samt Prüfprogramm ohne Browser für eine fremde Claude-Session + Animalese-Stimme raus, Anfangston je Antwort + Antworten stehen doppelt so lange mit Lebendig-Phase (Gewichtsverlagerung seit Build 109 wieder raus) + Lauffeld: ganze Figur bleibt auf der Karte + Standard-Tracker `8lerp` (Build 110) + Refactoring 2026-10-15: Characterization Tests + Browser-Snapshot, Tracker alt/neu/8roh ins Archiv `archiv/tracker-varianten/`, tote Reste raus, STAB auf 8lerp-Werte reduziert (Build 111) + Fehlerjagd 2026-10-28: Wiedereinstieg während des Einklappens, Rückfrage nach Link-Antwort, click-Fallback prüft Weg/Dauer, kein Tap bei verlorener Karte, karten.html-Public-Kachel (Build 112) + keine iOS-Bewegungsabfrage mehr: Schiedsrichter mit Bildschirm-Oben-Prior (`Q_SCREEN_UP`), Gyro-Lage nur wo frei (Android), Technik-Zeile auf „Ohne Kamera geht's nicht“ (Build 113) + Rig V2 aus `L77D/detar-rig-viewer`: Kartenformat 3 mit `figur.json`, zugeschnittene Ebenen, Gesicht in Kanälen, Gesichtsmaske per Stencil, Ausdruck je Tag, Blick, Kopfgesten, Testkarte `rig` (Build 114) + Stencil-Test nach der Szene aus: Kamerabild fror bei Figuren mit Gesichtsmaske ein (Build 115) + dritte Fassung: `?k=<nr>` = Schule (ohne Link-Frage, ohne Firmenblock), `?k=<nr>B` = Business (bisherige Firmenfassung), `?k=<nr>P` = Public (Build 116) · Ausgeliefert (`main`): https://l77d.github.io/v2tracker/ · Veraltet/Archiv: `L77D/detar` (Build 33, MindAR, https://l77d.github.io/detar)
 
 ## Projekt
 
@@ -73,9 +73,34 @@ Eck-Marker · Karte verloren = Menü eingefroren, nicht bedienbar.
   Antwortoptionen, Weiter-Kachel, Ruhezustand, Kamera-abgelehnt, Firmenname-
   Text-Fallback im Splash, Seitenzähler, NEU-Punkt am Zurückpfeil.
 
-## Editionen (seit Build 56, 2026-09-09)
+## Editionen (seit Build 56, 2026-09-09; drei Fassungen seit Build 116)
 
-Eine Karte, zwei Fassungen: **Firma** (Standard: Logo/Firmenname im Splash,
+**Build 116 (Michael 2026-12-04): eine Karte, drei Fassungen für drei
+Zielgruppen, je mit eigenem Kartenbild** — unterschieden über die Kartennummer
+im QR-Code (`js/kartenLader.js`, Buchstabe groß oder klein):
+
+| Link | Fassung (`card.edition`, `design.fassung`) | Splash-Firmenblock | Link-Frage | Texte |
+|---|---|---|---|---|
+| `?k=001` | `schule` | nein | nein | Firma |
+| `?k=001B` | `firma` (Business) | ja | ja | Firma |
+| `?k=001P` | `public` | nein | nein | Public |
+
+Bis Build 115 war die Nummer ohne Buchstabe die Firmenfassung; die Schulfassung
+ist diese ohne `branded`-Fragen und ohne Logo/Firmenname im Splash — die Texte
+nennen den Betrieb weiter, die Link-Frage fällt ersatzlos weg. Design = erstes
+mit der `fassung` (fehlt = `firma`), sonst das erste Design. **Ausnahmen, die
+Firmenfassung bleiben:** gedruckte Testdrucke `?karte=<design>` (Fassung des
+Designs), Karten mit Namen statt Nummer (`rig`, `demo` — kein Suffix möglich)
+und der Lokal-Prototyp. `prepareCard(card, { fassung })` (`publicMode: true`
+gilt weiter als Public); `ladeKarte()` liefert `fassung` neben `publicMode`.
+Splash: `body.ohne-firma` (Schule und Public) blendet den Firmenblock aus,
+`body.public` trägt nur Public. `?stats`: „Schule"/„Firma"/„PUBLIC".
+`karten.html` zeigt bei Nummern-Karten Kacheln für Schule/Business/Public.
+Prüfwerkzeuge: Lesefassung Schule als dritter Block; Länge und Belegung je
+Thema decken Firma- und Public-Durchlauf ab. Der Skill „detar-karte" (Plugin,
+Quelle nicht in diesem Repo) kennt `"fassung": "schule"` noch nicht.
+
+Stand bis Build 115, gilt für Public unverändert: Eine Karte, zwei Fassungen: **Firma** (Logo/Firmenname im Splash,
 Link-Frage „Zeig mir die Seite" im Thema „Wie man reinkommt") und **Public**
 per Kartennummer mit angehängtem P, `?k=000P` (auch `p`; Build 75, Michael
 2026-10-08 — ersetzt das Flag `?public`, das es nicht mehr gibt). Der
@@ -593,7 +618,7 @@ n·up roh/gewählt, Flips/Snaps/Re-Lock-Zähler; seit Build 60 handytauglich:
 oben links, umbrechend, Knopf „📊" blendet es aus, Zustand in localStorage) · `?k=<id>` (Pflicht — ohne: Auffang-Seite; Karte aus
 `karten/katalog.json`) · `?design=<id>` (Kartenbild aus daten.json → designs, Übersicht `karten.html`) · `?dev` (Regler) · `?debug` · `?desktop` · `?timeline` ·
 `?nogyro` (Schiedsrichter immer Bildschirm-oben) · `?gyrofrage` (iOS-Bewegungsabfrage wie bis Build 112, nur zum Messen) · `?nosimd` (Nicht-SIMD-Engine erzwingen) · `?tracker=<name>` (Tracker-Variante
-`alt`/`neu`/`8roh`/`8lerp`, s. „Tracker-Varianten"; ohne = `STAB.tracker`; `?stats` zeigt die Wahl; seit Build 106 steht der Name zusätzlich klein oben rechts (`#trackerMarke`, main.js → `zeigeTrackerMarke`, auf jedem Bildschirm, unabhängig von `?stats`, mit `?dev` unter dem Dev-Knopf; unbekannter Name → „xyz? → 8lerp"; ohne Flag keine Marke) · `?k=<nr>P` (Public-Edition, steht im
+`alt`/`neu`/`8roh`/`8lerp`, s. „Tracker-Varianten"; ohne = `STAB.tracker`; `?stats` zeigt die Wahl; seit Build 106 steht der Name zusätzlich klein oben rechts (`#trackerMarke`, main.js → `zeigeTrackerMarke`, auf jedem Bildschirm, unabhängig von `?stats`, mit `?dev` unter dem Dev-Knopf; unbekannter Name → „xyz? → 8lerp"; ohne Flag keine Marke) · `?k=<nr>` (Schule) · `?k=<nr>B` (Business = Firmenfassung, Build 116) · `?k=<nr>P` (Public-Edition, steht im
 QR-Code der neutralen Karte) ·
 `?preflight=inapp|nocam|insecure|nowasm|nowebp` (Hinweis-Screens erzwingen),
 `?preflight=aus` · Branch `pruefstand` (nur `L77D/detar`): `?record`, `?replay`, `?metrics`.
