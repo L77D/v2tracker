@@ -68,9 +68,24 @@
       <feComposite in="c" in2="d" operator="in" result="box"/>
       <feMerge><feMergeNode in="box"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="px-3aa1cd-4" x="-30%" y="-90%" width="160%" height="280%" color-interpolation-filters="sRGB">
-      <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d"/>
+    <filter id="px-3aa1cd-5" x="-30%" y="-90%" width="160%" height="280%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/>
       <feFlood flood-color="#3aa1cd" result="c"/>
+      <feComposite in="c" in2="d" operator="in" result="box"/>
+      <feMerge><feMergeNode in="box"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="px-171717-6" x="-30%" y="-90%" width="160%" height="280%" color-interpolation-filters="sRGB">
+      <!-- Schließung statt reiner Dilatation: 10 auf, 3,5 zurück = Kontur 6,5 außen
+           (Figma 6,47), aber Lücken z. B. unter dem Gender-Stern laufen zu -->
+      <feMorphology in="SourceAlpha" operator="dilate" radius="10" result="d0"/>
+      <feMorphology in="d0" operator="erode" radius="3.5" result="d"/>
+      <feFlood flood-color="#171717" result="c"/>
+      <feComposite in="c" in2="d" operator="in" result="box"/>
+      <feMerge><feMergeNode in="box"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="px-ffffff-4" x="-30%" y="-90%" width="160%" height="280%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d"/>
+      <feFlood flood-color="#ffffff" result="c"/>
       <feComposite in="c" in2="d" operator="in" result="box"/>
       <feMerge><feMergeNode in="box"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
@@ -99,31 +114,33 @@
   <!-- Bottom-UI: Support-Zeilen (Suche / gefunden), später das Dialog-Menü -->
   <div id="question-root"></div>
 
-  <!-- Splash (liegt über allem, verschwindet mit body.launched) -->
+  <!-- Splash (liegt über allem, verschwindet mit body.launched).
+       Build 119 (Michael 2026-12-04): Figma „DETAR" Frame new_landing
+       (1016:744) — Kopfzeile DET-Logo + „AR-Avatar", Berufsname gelb,
+       Firmenlogo auf weißem Band über die ganze Breite, Knopf „Starten"
+       magenta. Das gelbe Punktraster (d-dots, driftet) bleibt (Michael). -->
   <div class="splash d-dots" id="splash">
-    <div class="splash-band">
-      <div class="splash-logo">
-        <img src="./assets/logos/det-logo-jobsar.svg" alt="Dein Erster Tag" />
-        <span class="splash-jobsar px-jobsar">Jobs.AR</span>
-      </div>
+    <div class="splash-head">
+      <img class="splash-det" src="./assets/logos/det-logo-weiss.svg" width="106" height="62" alt="Dein Erster Tag" />
+      <span class="splash-avatar px-avatar">AR-Avatar</span>
     </div>
 
     <div class="splash-center">
-      <p class="splash-kicker">Du scannst</p>
-      <h1 class="card-name px-title" id="cardName">…</h1>
-      <!-- „bei + Firma": in der Public-Edition (?k=<nr>P) komplett ausgeblendet
-           (body.ohne-firma: Schule und Public, css/app.css) — der Public-Splash wird noch gestaltet -->
-      <p class="splash-kicker" id="companyKicker">bei</p>
-      <div class="company-box">
-        <!-- Logo aus der Karte (card.companyLogo) oder Firmenname als Text -->
-        <img id="companyLogo" src="" alt="" />
-        <span id="companyText" class="company-text"></span>
-      </div>
+      <p class="splash-kicker px-kicker">Du scannst</p>
+      <h1 class="card-name px-beruf" id="cardName">…</h1>
+      <!-- „bei + Firma": in Schule (?k=<nr>) und Public (?k=<nr>P) komplett
+           ausgeblendet (body.ohne-firma, css/app.css) — der Public-Splash wird noch gestaltet -->
+      <p class="splash-kicker px-kicker" id="companyKicker">bei</p>
+    </div>
+    <div class="company-box">
+      <!-- Logo aus der Karte (card.companyLogo) oder Firmenname als Text -->
+      <img id="companyLogo" src="" alt="" />
+      <span id="companyText" class="company-text"></span>
     </div>
 
     <div class="splash-cta">
       <div id="errorBox"></div>
-      <button id="launchButton" class="d-btn" disabled><span class="px-title">Scan starten</span></button>
+      <button id="launchButton" class="d-btn d-btn--start" disabled><span>Starten</span></button>
     </div>
 
     <!-- Kameraerlaubnis fehlt oder wurde abgelehnt: eigener Bildschirm ohne
