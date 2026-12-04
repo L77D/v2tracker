@@ -16,7 +16,7 @@
    fragen, Freischaltungen, Startfragen) sind die der Siemens-Karte
    (karten/000/dialog.json), entschieden 2026-10-08.
    ============================================================================= */
-import { prepareCard } from "../js/edition.js";
+import { prepareCard, FASSUNGEN } from "../js/edition.js";
 
 export const THEMEN = [
   { id: "alltag", label: "Alltag im Job" },
@@ -177,7 +177,11 @@ export function pruefeKarte(karte, { seiten = null, firma = "", dateien = null }
   (k.reentry?.rules ?? []).forEach((r, i) => fremdeFelder(r, FELDER.regel, "Wiedereinstieg " + (i + 1), F));
   if (k.format != null) {
     fremdeFelder(k.figur, FELDER.figur, "figur", F);
-    (Array.isArray(k.designs) ? k.designs : []).forEach((d, i) => fremdeFelder(d, FELDER.design, "Design " + (d?.id ?? i + 1), F));
+    (Array.isArray(k.designs) ? k.designs : []).forEach((d, i) => {
+      fremdeFelder(d, FELDER.design, "Design " + (d?.id ?? i + 1), F);
+      // Fassung des Kartenbilds (Build 116): schule (?k=<nr>), firma (?k=<nr>B), public (?k=<nr>P)
+      if (d?.fassung != null && FASSUNGEN.indexOf(d.fassung) < 0) F("Design " + (d.id ?? i + 1) + ": fassung „" + d.fassung + "“ gibt es nicht (" + FASSUNGEN.join(", ") + ").");
+    });
   }
 
   /* --- Themen und IDs -------------------------------------------------- */
@@ -409,7 +413,10 @@ export function pruefeKarte(karte, { seiten = null, firma = "", dateien = null }
   if (firmaZahl > MAX_FIRMA) F("{firma} steht " + firmaZahl + "-mal in der Firmenfassung — höchstens " + MAX_FIRMA + ".");
   if (!name) H("Kein Firmenname bekannt — die Prüfung auf den ausgeschriebenen Firmennamen entfällt.");
 
-  /* --- Belegung je Thema und Länge, je Fassung --------------------------- */
+  /* --- Belegung je Thema und Länge, je Fassung ---------------------------
+     Die Schulfassung (?k=<nr>, Build 116) ist die Firmenfassung ohne die
+     branded-Fragen: ihre Texte misst der Firma-Durchlauf, ihre Belegung je
+     Thema der Public-Durchlauf (dort fehlen dieselben Fragen) — kein dritter. */
   const texte = [];
   for (const publicMode of [false, true]) {
     let fassung;
@@ -462,8 +469,10 @@ export function pruefeKarte(karte, { seiten = null, firma = "", dateien = null }
 /* Lesefassung: der komplette Dialog einer Fassung am Stück, in der Reihenfolge,
    in der ihn ein Schüler höchstens sehen kann (Begrüßung, Themen mit Fragen,
    Rückfragen, Ausstieg, Wiedereinstieg). Liefert [{art, titel, text, notiz}]. */
-export function lesefassung(karte, { publicMode = false, firma = "" } = {}) {
-  const k = prepareCard({ ...karte, company: karte.company || firma || karte.company }, { publicMode });
+export function lesefassung(karte, { fassung, publicMode = false, firma = "" } = {}) {
+  // fassung: "schule" | "firma" | "public" (ohne: publicMode wie bis Build 115).
+  // Schule = Firmentexte ohne die branded-Fragen (Link-Frage).
+  const k = prepareCard({ ...karte, company: karte.company || firma || karte.company }, { fassung, publicMode });
   const out = [];
   if (k.greeting) out.push({ art: "figur", titel: "Begrüßung", text: k.greeting.text });
   const zweig = (q) => q.requires ? "nur nach Antwort „" + Object.values(q.requires).flat().join(", ") + "“" : "";

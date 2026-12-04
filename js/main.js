@@ -34,12 +34,13 @@ import { el } from "./util.js";
 const params = new URLSearchParams(location.search);
 // (tools/build-lokal-prototyp.py patcht die Zeilen DESKTOP_MODE / DEV_MODE — Wortlaut halten)
 const DESKTOP_MODE = params.has("desktop");
-// Edition: Public-Fassung = Kartennummer mit angehängtem P (?k=000P, Build 75,
-// Michael 2026-10-08 — ersetzt das frühere Flag ?public). Ohne Firmenlogo/
-// -name im Splash und ohne Link-Frage im Dialog (js/edition.js). Bestimmt der
-// Kartenlader (resolved.publicMode); steht in der Query, bleibt also beim
-// Neuladen und bei „Link kopieren" erhalten.
-let PUBLIC_MODE = false;
+// Fassung (Build 116, Michael 2026-12-04): Kartennummer allein = Schule,
+// + B = Business ("firma"), + P = Public (?k=001 · ?k=001B · ?k=001P; das P
+// seit Build 75). Nur Business hat Firmenlogo/-name im Splash und die
+// Link-Frage im Dialog (js/edition.js). Bestimmt der Kartenlader
+// (resolved.fassung); steht in der Query, bleibt also beim Neuladen und bei
+// „Link kopieren" erhalten.
+let FASSUNG = "firma";
 // Debug NUR per URL (?debug) — bewusst kein Config-Key dafür (ein Leftover
 // aus Tuning-Sessions soll nie live erscheinen; SCENE.debug seit Build 61 weg).
 const DEBUG_MODE = params.has("debug");
@@ -96,7 +97,7 @@ async function boot() {
   // Unbekannte Karte/Design: Hinweis in der Fehlerzeile des Splash, Button
   // bleibt aus — statt einer leeren Seite nach dem Klick (Target-404).
   const resolved = await ladeKarte(params);
-  PUBLIC_MODE = !!resolved.publicMode;
+  FASSUNG = resolved.fassung || "firma";
   // Ohne ?k startet keine Karte (Build 74): Auffang-Seite statt Splash —
   // Vorrang vor der Vorabprüfung, denn ohne Karte gibt es nichts zu starten.
   if (resolved.keineKarte) {
@@ -143,10 +144,15 @@ async function boot() {
 
   el("cardName").textContent = card.profession;
   // Firmenlogo nur, wenn die Karte eines mitbringt — sonst der Name als Text.
-  // Public-Edition: der ganze Block „bei + Logo/Firma" bleibt weg (body.public;
-  // der Public-Splash wird noch gestaltet — Michael 2026-09-09).
+  // Schule und Public: der ganze Block „bei + Logo/Firma" bleibt weg
+  // (body.ohne-firma; body.public zusätzlich nur bei Public — der Public-Splash
+  // wird noch gestaltet, Michael 2026-09-09).
   const logoImg = el("companyLogo"), companyText = el("companyText");
-  if (PUBLIC_MODE) { document.body.classList.add("public"); logoImg.hidden = true; companyText.hidden = true; }
+  if (FASSUNG !== "firma") {
+    document.body.classList.add("ohne-firma");
+    if (FASSUNG === "public") document.body.classList.add("public");
+    logoImg.hidden = true; companyText.hidden = true;
+  }
   else if (card.companyLogo) { logoImg.src = card.companyLogo; logoImg.alt = card.company; companyText.hidden = true; }
   else { logoImg.hidden = true; companyText.textContent = card.company ?? ""; }
   log("DETAR Edition:", card.edition, "· Fragen:", card.questions.length);

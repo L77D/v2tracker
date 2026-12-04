@@ -1,8 +1,9 @@
-/* Edition (js/edition.js): Firmenfassung vs. Public-Fassung (?k=<nr>P) —
-   branded-Fragen raus, Ids bereinigt, <feld>Public-Texte, {firma}-Ersetzung. */
+/* Edition (js/edition.js): Schulfassung (?k=<nr>), Firmenfassung = Business
+   (?k=<nr>B) und Public-Fassung (?k=<nr>P) — branded-Fragen raus, Ids
+   bereinigt, <feld>Public-Texte, {firma}-Ersetzung. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { prepareCard } from "../js/edition.js";
+import { prepareCard, FASSUNGEN } from "../js/edition.js";
 import { prototypKarte } from "./karte.mjs";
 
 const frage = (c, id) => c.questions.find((q) => q.id === id);
@@ -18,6 +19,34 @@ test("Firmenfassung: {firma} wird zur Firma, Link-Frage bleibt, Ids unverändert
   assert.deepEqual(frage(c, "bewerbung").unlocks, ["link"]);
   assert.deepEqual(c.initial, karte.initial);
   assert.equal(c.questions.length, karte.questions.length);
+});
+
+test("Schule (Build 116): Firmentexte, aber ohne Link-Frage und ohne Firmenblock", () => {
+  const { karte } = prototypKarte();
+  const c = prepareCard(karte, { fassung: "schule" });
+  const firma = prepareCard(karte, { fassung: "firma" });
+  assert.equal(c.edition, "schule");
+  assert.equal(c.company, null);
+  assert.equal(c.companyLogo, null);
+  assert.equal(frage(c, "link"), undefined);
+  assert.deepEqual(frage(c, "bewerbung").unlocks, []);
+  assert.equal(c.questions.length, karte.questions.length - 1);
+  // Texte wie die Firmenfassung: Betrieb genannt, kein {firma}, keine Public-Texte
+  assert.equal(c.greeting.text, firma.greeting.text);
+  assert.ok(c.greeting.text.includes("bei Siemens"));
+  for (const q of c.questions) assert.equal(q.text, frage(firma, q.id).text, q.id);
+  assert.deepEqual(c.asks.map((a) => a.options.map((o) => o.reply)), firma.asks.map((a) => a.options.map((o) => o.reply)));
+  assert.ok(!JSON.stringify(c).includes("{firma}") || JSON.stringify(karte).includes("{firma}"));
+});
+
+test("Fassung: fassung hat Vorrang, publicMode bleibt als Altform, Unbekanntes = firma", () => {
+  const { karte } = prototypKarte();
+  assert.deepEqual(FASSUNGEN, ["schule", "firma", "public"]);
+  assert.equal(prepareCard(karte, { fassung: "public" }).edition, "public");
+  assert.equal(prepareCard(karte, { publicMode: true }).edition, "public");
+  assert.equal(prepareCard(karte, { fassung: "firma", publicMode: true }).edition, "firma");
+  assert.equal(prepareCard(karte, { fassung: "xyz" }).edition, "firma");
+  assert.deepEqual(prepareCard(karte, { fassung: "public" }), prepareCard(karte, { publicMode: true }));
 });
 
 test("Public: branded raus, Ids bereinigt, Public-Texte, nirgends Firma oder {firma}", () => {

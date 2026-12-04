@@ -19,13 +19,15 @@ Ausgeliefert wird `main` dieses Repos (`L77D/v2tracker`, Haupt-Repo seit
 2026-10-12): https://l77d.github.io/v2tracker/ — das alte Repo `L77D/detar`
 (MindAR, Build 33) ist veraltet.
 
-**Zwei Editionen pro Karte:** Firmenversion (Standard) mit Logo/Firmenname im
-Splash und Link zur Ausbildungsseite im Dialog, und die neutrale Public-
-Version über die Kartennummer mit angehängtem P, **`?k=<nr>P`** (z. B. `?k=000P`, im
-QR-Code der Public-Karte, eigenes Erkennungsbild): kein
-Firmenblock im Splash, Fragen mit `branded: true` entfallen, Texte mit
-`{firma}` laufen in ihrer Public-Fassung (`textPublic` usw.) — der Betrieb wird
-dort nie genannt. Eine Kartendatei für beides (`js/edition.js`).
+**Drei Fassungen pro Karte (seit Build 116, 2026-12-04), je mit eigenem
+Erkennungsbild, unterschieden über die Kartennummer im QR-Code:**
+**`?k=<nr>`** = Schule (Texte nennen den Betrieb, aber kein Firmenblock im
+Splash und keine Link-Frage), **`?k=<nr>B`** = Business/Firmenversion (Logo/
+Firmenname im Splash, Link zur Ausbildungsseite im Dialog — bis Build 115 der
+Standard ohne Buchstabe), **`?k=<nr>P`** = neutrale Public-Version (kein
+Firmenblock, Fragen mit `branded: true` entfallen, Texte mit `{firma}` laufen
+in ihrer Public-Fassung `textPublic` usw. — der Betrieb wird dort nie genannt).
+Eine Kartendatei für alle drei (`js/edition.js`).
 
 **Engine und Karten getrennt (Build 63, 2026-10-06):** Die Engine
 (`index.html`, `js/`, `css/`, `assets/`, `vendor/`) liegt einmal zentral; jede
@@ -165,8 +167,8 @@ karten/<id>/
    ablegen; in `daten.json` die Kartendaten (`id`, `profession`, `company`, `companyLogo`,
    `companyNeutral`, `figur`, `designs`) anpassen. Firmenbezug nur über
    `company`, `{firma}` (höchstens zweimal, je mit Public-Fassung
-   `textPublic` usw.) und `branded: true` — dann funktioniert `?k=<nr>P` ohne
-   zweite Datei. Prüfen mit **`tools/kartenpruefung.html?k=<id>`** (über den
+   `textPublic` usw.) und `branded: true` — dann funktionieren `?k=<nr>`
+   (Schule), `?k=<nr>B` (Business) und `?k=<nr>P` (Public) ohne zweite Datei. Prüfen mit **`tools/kartenpruefung.html?k=<id>`** (über den
    Dev-Server oder den Testlink, kein Terminal). Pfade in `daten.json` gelten
    relativ zum Kartenordner.
 3. Figur in `figur/` austauschen: aus den 1024×1536-PNGs des Nano-Banana-
@@ -181,8 +183,9 @@ karten/<id>/
 4. Kartenbild als 8th-Wall-Target erzeugen (s. u.), Dateien nach `targets/`,
    Eintrag in `designs` (`id`, `name`, `target`, `breiteMm`, `notiz`).
 5. Karte in `karten/katalog.json` eintragen (`id`, `name`, `aktiv: true`).
-   QR-Codes: `…/?k=<nr>` (Firma) und `…/?k=<nr>P` (Public). Public-Erkennungsbild =
-   Design mit `"fassung": "public"` in `daten.json`.
+   QR-Codes: `…/?k=<nr>` (Schule), `…/?k=<nr>B` (Business) und `…/?k=<nr>P`
+   (Public). Erkennungsbild je Fassung = Design mit `"fassung": "schule"`,
+   `"firma"` bzw. `"public"` in `daten.json`.
 6. Zeichen außerhalb des festen Schriftsatzes fallen auf die Systemschrift
    zurück — Prüfbefehl im Kopf von `tools/build-fonts.sh`.
 

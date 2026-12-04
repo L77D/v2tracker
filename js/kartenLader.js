@@ -7,10 +7,13 @@
    Kartenbildern fürs Tracking (targets/) und Desktop-Vorschau. Seit Build 72
    (Michael 2026-10-08) zwei Dateien statt einer karte.json; Produktionskarten
    heißen nach ihrer Nummer (karten/001/ → ?k=001, kurze URLs).
-   Welche Karte läuft, steht im QR-Code: ?k=<id>. Die Public-Fassung ist die
-   Nummer mit angehängtem P (?k=000P, auch klein: ?k=000p) — gleicher Ordner,
-   eigenes Erkennungsbild (Design mit "fassung": "public", sonst das erste
-   Design). Seit Build 75 (Michael 2026-10-08), ersetzt das Flag ?public.
+   Welche Karte läuft, steht im QR-Code: ?k=<id>. Die Fassung hängt an der
+   Nummer (Build 116, Michael 2026-12-04): ?k=001 = Schule, ?k=001B = Business
+   ("firma"), ?k=001P = Public (Buchstabe auch klein) — gleicher Ordner, je
+   Fassung ein eigenes Erkennungsbild (Design mit "fassung": "schule" | "firma"
+   | "public", sonst das erste Design). Das P gibt es seit Build 75 (Michael
+   2026-10-08, ersetzt das Flag ?public); bis Build 115 war die Nummer ohne
+   Buchstabe die Firmenfassung.
    Seriennummern spielen im Code keine Rolle. Ohne ?k startet KEINE Karte
    (Michael 2026-10-08, Build 74) — main.js zeigt dann die Auffang-Seite;
    einzige Ausnahme ist der Lokal-Prototyp (Doppelklick, keine URL-Parameter),
@@ -30,7 +33,7 @@
    Pfade in daten.json (figur, vorschau, companyLogo, designs[].target) gelten
    relativ zum Kartenordner und werden hier zu absoluten URLs aufgelöst.
    ============================================================================= */
-import { prepareCard } from "./edition.js";
+import { prepareCard, FASSUNGEN } from "./edition.js";
 
 export const KARTEN_DIR = "./karten/";
 const KATALOG_URL = KARTEN_DIR + "katalog.json";
@@ -82,10 +85,13 @@ export async function ladeKarte(params) {
   const kartenHinweis = " (Parameter ?k, Katalog: " + KATALOG_URL.slice(2) + ")";
 
   const k = (params.get("k") || "").trim();
-  // Public-Fassung: Nummer + P (groß oder klein), z. B. 000P
-  const pub = /^\d+[pP]$/.test(k);
-  let id = pub ? k.slice(0, -1) : k;
-  let publicMode = pub;
+  // Fassung aus der Kartennummer (Build 116, Michael 2026-12-04): Nummer allein
+  // = Schule, Nummer + B = Business ("firma"), Nummer + P = Public (Buchstabe
+  // groß oder klein), z. B. 001 · 001B · 001P. Karten mit Namen statt Nummer
+  // (Testkarten demo, rig) kennen kein Suffix und bleiben "firma" wie bisher.
+  const nr = /^(\d+)([pPbB])?$/.exec(k);
+  let id = nr ? nr[1] : k;
+  let fassung = !nr ? "firma" : !nr[2] ? "schule" : /[pP]/.test(nr[2]) ? "public" : "firma";
   let roh = null, druckDesign = null;
 
   // Testdrucke (Figma „Druck MeinSpiel 63x88", Build 80): deren QR-Codes tragen
@@ -97,7 +103,7 @@ export async function ladeKarte(params) {
       let daten;
       try { daten = await holeJson(KARTEN_DIR + kid + "/daten.json"); } catch (e) { continue; }
       const d = (Array.isArray(daten.designs) ? daten.designs : []).find((x) => String(x.id).toLowerCase() === druck);
-      if (d) { id = kid; roh = daten; druckDesign = d.id; publicMode = d.fassung === "public"; break; }
+      if (d) { id = kid; roh = daten; druckDesign = d.id; fassung = FASSUNGEN.indexOf(d.fassung) >= 0 ? d.fassung : "firma"; break; }
     }
     if (!id) return { error: "Unbekannte Testkarte „" + druck + "“", ids, hinweis: " (Parameter ?karte = Design-Id eines Testdrucks in daten.json)" };
   }
@@ -141,11 +147,10 @@ export async function ladeKarte(params) {
   }
 
   // Design (Kartenbild fürs Tracking) wählen: ?design=<id> (Test) oder das
-  // erste Design der Fassung ("fassung": "firma" | "public", fehlt = "firma");
-  // hat die Karte kein Public-Design, gilt das erste Design.
+  // erste Design der Fassung ("fassung": "schule" | "firma" | "public", fehlt =
+  // "firma"); hat die Karte kein Design dieser Fassung, gilt das erste Design.
   const designs = Array.isArray(roh.designs) ? roh.designs : [];
   const designIds = designs.map((d) => d.id);
-  const fassung = publicMode ? "public" : "firma";
   const passend = designs.find((x) => (x.fassung || "firma") === fassung) || designs[0];
   const designId = params.get("design") || druckDesign || passend?.id;
   const d = designs.find((x) => x.id === designId);
@@ -161,5 +166,5 @@ export async function ladeKarte(params) {
 
   // Dialog und Kartendaten zu EINEM Kartenobjekt (wie bisher karte.json) — der Rest der Engine bleibt gleich
   const karte = { ...dialog, ...roh, format, figur, vorschau: abs(roh.vorschau), companyLogo: abs(roh.companyLogo) };
-  return { card: prepareCard(karte, { publicMode }), design, publicMode };
+  return { card: prepareCard(karte, { fassung }), design, fassung, publicMode: fassung === "public" };
 }

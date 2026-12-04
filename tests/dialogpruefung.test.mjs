@@ -39,7 +39,7 @@ test("Prüfung: Vorbild mit Firmenname fehlerfrei, Lesefassung vollständig", ()
   assert.deepEqual(r.fehler, []);
   assert.ok(r.texte.every((t) => Number.isInteger(t.seiten) && t.seiten >= 1));
   const md = lesefassungMarkdown(vorbild(), { firma: "Siemens" });
-  for (const teil of ["## Neutrale Fassung", "## Firmenfassung", "## Länge je Text", "### Alltag im Job", "### Wiedereinstieg"]) assert.ok(md.includes(teil), teil);
+  for (const teil of ["## Neutrale Fassung", "## Firmenfassung", "## Schulfassung", "## Länge je Text", "### Alltag im Job", "### Wiedereinstieg"]) assert.ok(md.includes(teil), teil);
   assert.ok(!md.split("## Firmenfassung")[0].includes("Siemens"), "neutrale Lesefassung nennt die Firma nicht");
 });
 

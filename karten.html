@@ -32,7 +32,7 @@
 </head>
 <body>
   <h1>DETAR — Kartendesigns</h1>
-  <p class="sub">Quelle: <code>karten/katalog.json</code> + <code>karten/&lt;id&gt;/daten.json</code> (designs) · QR-Code scannen oder „Starten" tippen → App mit <code>?k=&lt;karte&gt;</code> (Firmenfassung) bzw. <code>?k=&lt;karte&gt;P</code> (Public-Fassung); <code>&amp;design=&lt;design&gt;</code> nur bei einem anderen als dem Standard-Design der Fassung (kürzerer QR-Code). Testdrucke (Feld <code>qr</code>) zeigen den Link wie gedruckt, z. B. <code>?karte=p01</code>.</p>
+  <p class="sub">Quelle: <code>karten/katalog.json</code> + <code>karten/&lt;id&gt;/daten.json</code> (designs) · QR-Code scannen oder „Starten" tippen → App mit <code>?k=&lt;karte&gt;</code> (Schule), <code>?k=&lt;karte&gt;B</code> (Business = Firmenfassung) bzw. <code>?k=&lt;karte&gt;P</code> (Public); Karten mit Namen statt Nummer (Testkarten) kennen nur die Firmenfassung ohne Buchstaben; <code>&amp;design=&lt;design&gt;</code> nur bei einem anderen als dem Standard-Design der Fassung (kürzerer QR-Code). Testdrucke (Feld <code>qr</code>) zeigen den Link wie gedruckt, z. B. <code>?karte=p01</code>.</p>
   <p class="flags">
     Zusatz-Flags im Link:
     <label><input type="checkbox" id="fStats" checked /> <code>stats</code> (Diagnose)</label>
@@ -73,7 +73,7 @@
         // Gedruckter QR-Code → dessen Query; sonst Standard-Design der Fassung
         // → kein &design= im Link (kürzerer QR)
         var dq = druckQuery(k);
-        var q = dq ? [dq] : ["k=" + encodeURIComponent(k.karte) + (k.public ? "P" : "")];
+        var q = dq ? [dq] : ["k=" + encodeURIComponent(k.karte) + k.suffix];
         if (!dq && !k.erstes) q.push("design=" + encodeURIComponent(k.id));
         q = q.concat(flags());
         return base + "?" + q.join("&");
@@ -106,7 +106,7 @@
             "<h2></h2><p class='id'></p><canvas></canvas>" +
             "<p class='meta'></p><a class='start'>Starten</a><a class='url'></a>";
           el.querySelector("h2").textContent = k.name || k.id;
-          el.querySelector(".id").textContent = (druckQuery(k) ? "?" + druckQuery(k) + " (Druck)" : "?k=" + k.karte + (k.public ? "P" : "") + (k.erstes ? "" : "&design=" + k.id)) + " · " + (k.public ? "Public" : "Firma") + " · Design " + k.id +
+          el.querySelector(".id").textContent = (druckQuery(k) ? "?" + druckQuery(k) + " (Druck)" : "?k=" + k.karte + k.suffix + (k.erstes ? "" : "&design=" + k.id)) + " · " + k.fassungName + " · Design " + k.id +
             (k.erstes ? " (Standard)" : "") + " · " + (k.target || "?") + " · " + (k.breiteMm || "?") + " mm";
           el.querySelector(".meta").textContent = k.notiz || "";
           var a = el.querySelector("a.start"); a.href = link;
@@ -150,26 +150,31 @@
             render();
           };
           holeJson("./karten/" + eintrag.id + "/daten.json", function (karte) {
-            // Je Fassung (Firma, Public) eine Kachel pro Design; Standard = erstes
-            // Design der Fassung. Ohne Public-Design nimmt die Public-Fassung das
-            // erste Design (wie js/kartenLader.js) — dann aber über ?k=<nr>P, nie
-            // über dessen gedruckten Link (qr): der trägt die Fassung des Designs
-            // (Firma). Das P versteht der Lader nur hinter einer Nummer; Karten mit
-            // anderer Id (z. B. „demo") bekommen ohne Public-Design keine
-            // Public-Kachel (2026-10-28, Build 112: bis dahin führte sie in die
-            // Firmenfassung).
+            // Je Fassung (Schule ?k=<nr>, Business ?k=<nr>B, Public ?k=<nr>P —
+            // Build 116) eine Kachel pro Design; Standard = erstes Design der
+            // Fassung. Hat die Karte kein Design der Fassung, nimmt sie das erste
+            // Design (wie js/kartenLader.js) — dann aber über ?k=<nr>[B|P], nie
+            // über dessen gedruckten Link (qr): der trägt die Fassung des Designs.
+            // Die Buchstaben versteht der Lader nur hinter einer Nummer; Karten mit
+            // anderer Id (z. B. „demo") laufen ohne Buchstaben in der Firmenfassung
+            // und bekommen nur diese Kacheln (2026-10-28, Build 112: bis dahin
+            // führte eine Public-Kachel dort in die Firmenfassung).
             var ds = karte.designs || [];
             proKarte[eintrag.id] = [];
-            var fassungen = ["firma", "public"];
+            var nummer = /^\d+$/.test(eintrag.id);
+            var fassungen = nummer
+              ? [{ f: "schule", suffix: "", name: "Schule" }, { f: "firma", suffix: "B", name: "Business" }, { f: "public", suffix: "P", name: "Public" }]
+              : [{ f: "firma", suffix: "", name: "Firma" }];
             for (var f = 0; f < fassungen.length; f++) {
+              var fa = fassungen[f];
               var eigene = [];
-              for (var d = 0; d < ds.length; d++) if ((ds[d].fassung || "firma") === fassungen[f]) eigene.push(ds[d]);
+              for (var d = 0; d < ds.length; d++) if ((ds[d].fassung || "firma") === fa.f) eigene.push(ds[d]);
               var ersatz = false;
-              if (!eigene.length && fassungen[f] === "public" && ds.length && /^\d+$/.test(eintrag.id)) { eigene = [ds[0]]; ersatz = true; }
+              if (!eigene.length && nummer && ds.length) { eigene = [ds[0]]; ersatz = true; }
               for (var e = 0; e < eigene.length; e++) proKarte[eintrag.id].push({
-                karte: eintrag.id, public: fassungen[f] === "public", id: eigene[e].id, erstes: e === 0,
+                karte: eintrag.id, suffix: fa.suffix, fassungName: fa.name, id: eigene[e].id, erstes: e === 0,
                 target: eigene[e].target, breiteMm: eigene[e].breiteMm, qr: ersatz ? null : eigene[e].qr,
-                name: (eintrag.name || eintrag.id) + " — " + (fassungen[f] === "public" ? "Public — " : "") + (eigene[e].name || eigene[e].id),
+                name: (eintrag.name || eintrag.id) + " — " + (nummer ? fa.name + " — " : "") + (eigene[e].name || eigene[e].id),
                 notiz: eigene[e].notiz });
             }
             fertig();

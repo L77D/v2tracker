@@ -19,6 +19,13 @@ Beruf**. Die Firmenfassung darf zusätzlich den Betrieb und allgemeine
 Firmenzusammenhänge nennen (A9), nie aber Angaben, die sich schnell ändern
 (A10).
 
+**Dritte Fassung ohne eigenen Text (seit Build 116):** Die **Schulfassung**
+(`?k=<nr>`, Karten für Schulen) ist die Firmenfassung ohne die Link-Frage und
+ohne Logo im Startbild — die App leitet sie selbst ab, in `dialog.json` steht
+dafür nichts. Die Firmenfassung mit Link heißt im QR-Code `?k=<nr>B`
+(Business). Folge für die Texte: Keine Antwort außer der Link-Frage selbst
+darf ankündigen, dass sich gleich eine Seite öffnet.
+
 Begleitend:
 
 - **Vorbild:** ein vollständiger Dialog im Zielzustand (im Skill
@@ -149,7 +156,7 @@ Sonderfragen:
 - **`link`** trägt `"link": true`, `"branded": true` und `"url"` (aus dem
   Faktenblatt). Beschriftung frei, kurz genug für die Kachel (Vorbild: „Zeig
   mir die Seite"). Der Text kündigt an, dass sich die Seite öffnet. In der
-  Public-Fassung entfällt die Frage automatisch.
+  Public-Fassung und in der Schulfassung entfällt die Frage automatisch.
 - **`ende`** trägt `"end": true` und **kein** `thema`. Beschriftung frei.
 
 **Zusatzfragen:** höchstens **zwei**, Thema frei, nur wenn Faktenblatt oder
@@ -739,8 +746,8 @@ node dialogpruefung.mjs dialog.json --firma "<Firmenname>" --lesefassung lesefas
 
 - **Fehler** müssen weg. **Hinweise** werden angesehen und entweder behoben
   oder im Prüfbericht begründet.
-- `--lesefassung` schreibt den kompletten Dialog am Stück in beiden
-  Fassungen und die Länge je Text — für den Menschen, der liest (C2).
+- `--lesefassung` schreibt den kompletten Dialog am Stück in der neutralen
+  Fassung, der Firmenfassung und der Schulfassung und die Länge je Text — für den Menschen, der liest (C2).
 - `--final` gilt für die Abgabe nach der Abnahme: Dann ist jede `[Annahme]`
   ein Fehler.
 - `--firma` darf mehrfach stehen: zuerst die Form für `{firma}`, dann jede
@@ -802,8 +809,10 @@ Geprüft wird:
 ## C2. Inhaltlich — liest ein Mensch
 
 **Pflicht vor der Abnahme:** die **Lesefassung neutral** (vom Prüfprogramm
-geschrieben) einmal ganz lesen — so sieht die Schule die Karte. Verrät irgendetwas den
-Betrieb? Verweist etwas auf eine Seite, die es dort nicht gibt?
+geschrieben) einmal ganz lesen — so sehen öffentliche Einrichtungen die Karte. Verrät irgendetwas den
+Betrieb? Verweist etwas auf eine Seite, die es dort nicht gibt? Dazu die
+**Lesefassung Schule** überfliegen (Firmenfassung ohne Link-Frage): Kündigt
+ein Text eine Seite an, die sich dort nicht öffnen lässt?
 
 - [ ] Kommt ein Datum, eine Frist oder ein Jahrgang vor?
 - [ ] Steht irgendwo ein Urteil darüber, ob der Beruf zum Nutzer passt?

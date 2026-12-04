@@ -91,8 +91,8 @@ for (const k of katalog?.karten ?? []) {
 $("karte").value = params.get("k") || katalog?.karten?.[0]?.id || "";
 
 const ohneTags = (t) => esc(String(t ?? "").replace(/<[^>]*>/g, "")).replace(/\[Annahme\]/g, '<span class="annahme">[Annahme]</span>');
-function leseHtml(karte, publicMode, firma) {
-  return lesefassung(karte, { publicMode, firma }).map((b) => {
+function leseHtml(karte, fassung, firma) {
+  return lesefassung(karte, { fassung, firma }).map((b) => {
     if (b.art === "thema") return `<h3>${esc(b.titel)}</h3>`;
     const notiz = b.notiz ? ` <span class="notiz">(${esc(b.notiz)})</span>` : "";
     if (b.art === "frage") return `<p><span class="wer">▸ ${esc(b.titel)}</span>${notiz}<br>${ohneTags(b.text)}</p>`;
@@ -115,9 +115,10 @@ function zeige(titel, karte, optionen) {
     <h2>Fehler</h2>${liste(r.fehler, "f")}
     <h2>Hinweise</h2>${liste(r.hinweise, "h")}
     <h2>Lesefassung neutral (?k=…P)</h2>
-    <p class="klein">Der komplette Dialog so, wie ihn eine Schule sieht. Vor der Freigabe einmal ganz lesen: Verrät irgendetwas den Betrieb? Verweist etwas auf eine Seite, die es hier nicht gibt?</p>
-    <div class="lese">${leseHtml(karte, true, optionen.firma)}</div>
-    <details><summary>Lesefassung Firma</summary><div class="lese">${leseHtml(karte, false, optionen.firma)}</div></details>
+    <p class="klein">Der komplette Dialog der Public-Fassung. Vor der Freigabe einmal ganz lesen: Verrät irgendetwas den Betrieb? Verweist etwas auf eine Seite, die es hier nicht gibt?</p>
+    <div class="lese">${leseHtml(karte, "public", optionen.firma)}</div>
+    <details><summary>Lesefassung Firma (Business, ?k=…B)</summary><div class="lese">${leseHtml(karte, "firma", optionen.firma)}</div></details>
+    <details><summary>Lesefassung Schule (?k=…) — Firmenfassung ohne die Link-Frage, so sieht eine Schule die Karte</summary><div class="lese">${leseHtml(karte, "schule", optionen.firma)}</div></details>
     <h2>Länge je Text</h2>
     <p class="klein">Seiten in der Sprechblase, gemessen wie in der App. Ziel 1, höchstens ${MAX_SEITEN}. [Annahme] zählt nicht mit.</p>
     <table><thead><tr><th>Fassung</th><th>Stelle</th><th class="n">Zeichen</th><th class="n">Seiten</th><th>Text</th></tr></thead><tbody>${zeilen}</tbody></table>`;

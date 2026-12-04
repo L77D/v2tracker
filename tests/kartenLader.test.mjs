@@ -35,7 +35,7 @@ function kurz(r) {
   if (!r.card) return r;
   const c = r.card;
   return {
-    publicMode: r.publicMode, design: r.design,
+    fassung: r.fassung, publicMode: r.publicMode, design: r.design,
     card: {
       id: c.id, edition: c.edition, format: c.format, company: c.company, companyLogo: c.companyLogo, companyNeutral: c.companyNeutral,
       profession: c.profession, vorschau: c.vorschau, idleReturnMs: c.idleReturnMs, figur: c.figur,
@@ -63,6 +63,11 @@ test("ladeKarte: alle URL-Fälle gegen den Snapshot von Build 110", async () => 
     k000: await fall("k=000"),
     k000P: await fall("k=000P"),
     k000p: await fall("k=000p"),
+    // Build 116: Nummer + B = Business (Firmenfassung), Nummer allein = Schule
+    k000B: await fall("k=000B"),
+    k000b: await fall("k=000b"),
+    k000X: await fall("k=000X"),
+    schulDesign: await fall("k=000", { dateien: { "karten/000/daten.json": { ...daten, designs: [...daten.designs, { id: "s1", fassung: "schule", target: "targets/p04.json", breiteMm: 63 }] } } }),
     kMitLeerzeichen: await fall("k=%20000%20"),
     k999: await fall("k=999"),
     design_p05: await fall("k=000&design=p05"),
@@ -95,7 +100,23 @@ test("ladeKarte: alle URL-Fälle gegen den Snapshot von Build 110", async () => 
   assert.equal(faelle.ohneK.ergebnis.keineKarte, true);
   assert.equal(faelle.k000P.ergebnis.card.edition, "public");
   assert.equal(faelle.k000P.ergebnis.card.company, null);
-  assert.equal(faelle.k000.ergebnis.card.edition, "firma");
+  // Build 116: ohne Buchstabe = Schule (ohne Link-Frage, ohne Firmenblock), B = Firma
+  assert.equal(faelle.k000.ergebnis.card.edition, "schule");
+  assert.equal(faelle.k000.ergebnis.fassung, "schule");
+  assert.equal(faelle.k000.ergebnis.card.company, null);
+  assert.ok(!faelle.k000.ergebnis.card.fragen.includes("link"));
+  assert.equal(faelle.k000.ergebnis.design.id, "p04");            // kein Schul-Design → erstes Design
+  assert.equal(faelle.schulDesign.ergebnis.design.id, "s1");
+  assert.equal(faelle.k000B.ergebnis.card.edition, "firma");
+  assert.equal(faelle.k000B.ergebnis.card.company, "Siemens");
+  assert.ok(faelle.k000B.ergebnis.card.fragen.includes("link"));
+  assert.deepEqual(faelle.k000b.ergebnis, faelle.k000B.ergebnis);
+  assert.match(faelle.k000X.ergebnis.error, /Unbekannte Karte/);
+  // Gedruckte Testdrucke und Testkarten mit Namen bleiben Firmenfassung
+  assert.equal(faelle.karte_p01.ergebnis.card.edition, "firma");
+  assert.ok(faelle.karte_p01.ergebnis.card.fragen.includes("link"));
+  assert.equal(faelle.kRig.ergebnis.card.edition, "firma");
+  assert.equal(faelle.lokalPrototyp.ergebnis.card.edition, "firma");
   assert.ok(faelle.k000.ergebnis.card.figur.posen.idle.startsWith("https://x.test/v2tracker/karten/000/"));
   assert.ok(faelle.k_vor_karte.fetches.every((f) => f.endsWith("[no-store]")));
   const rig = faelle.kRig.ergebnis.card.figur;

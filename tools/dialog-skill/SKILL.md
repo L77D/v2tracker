@@ -51,7 +51,8 @@ Veränderliches übernehmen.
 Schreibe `dialog.json` nach Regelwerk Teil A, mit dem Vorbild als Muster.
 
 - Erst die Firmenfassung, dann für jeden Text mit Firmenbezug die neutrale
-  Fassung (`…Public`, A9).
+  Fassung (`…Public`, A9). Die Schulfassung (Firmenfassung ohne Link-Frage)
+  leitet die App selbst ab — dafür steht nichts in `dialog.json`.
 - Raster, IDs, Themen, `initial` und Freischaltungen genau wie in A3 und A4.
 - Die Persona ist vorläufig (A2).
 - Die Datei enthält nur die Felder aus A11 — keine Kommentare, keine
