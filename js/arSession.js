@@ -211,6 +211,7 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
   const { card, design, gyro, log, StatsOverlay } = ctx;
   let exp = null, stab = null, stats = null, cam = null;
   let anchor = null, stabRoot = null, poseTarget = null, fade = null;
+  let glState = null;                                 // three.js-Zustand des Renderers (Stencil-Test nach dem Frame aus)
   let cameraFailed = false;
   let latest = null;                                  // letzte Bildpose (detail) — null = nicht getrackt
   let fresh = false;                                  // seit dem letzten Tick kam eine NEUE Messung (für tracker.measure)
@@ -314,6 +315,7 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
       video.videoWidth = videoWidth; video.videoHeight = videoHeight;
       const { scene, camera, renderer } = XR8.Threejs.xrScene();
       cam = camera;
+      glState = renderer.state;
 
       // Rohpose-Träger (Ersatz für MindARs anchor.group): NICHT in der Szene,
       // matrixAutoUpdate aus — nur die Matrix zählt (der Stabilizer liest sie).
@@ -378,6 +380,15 @@ function detarPipelineModule(XR8, ctx, { resolve, reject }) {
     },
 
     onUpdate: () => { exp?.loop(); },
+
+    // Stencil-Test nach der Szene AUS (Build 115, 2026-12-04, Fehler am iPhone
+    // mit Karte 001): three.js lässt den Zustand des zuletzt gezeichneten
+    // Materials stehen — bei Figuren mit Gesichtsmaske „nur wo Stencil = 1".
+    // Im nächsten Frame zeichnet XR8.GlTextureRenderer das Kamerabild dann
+    // ebenfalls nur dort: das Bild friert ein, die Szene zieht Spuren. Unser
+    // Modul steht hinter XR8.Threejs, läuft also nach dessen Render. Über
+    // renderer.state, damit der Zustands-Cache von three.js stimmt.
+    onRender: () => { if (glState) glState.buffers.stencil.setTest(false); },
 
     listeners: [
       { event: "reality.imagescanning", process: () => log("DETAR Target geladen, suche Karte …") },
