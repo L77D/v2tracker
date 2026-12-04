@@ -432,10 +432,11 @@ body.public #companyKicker, body.public .company-box { display: none; }
   letter-spacing: 0.86px;   /* Figma 2 % */
   padding: 6px 0 0;
 }
-/* Start-Knopf (Build 119, Figma new_landing): magenta, Schrift reines Gelb
-   ohne Halo; Rand und Schattenblock wie .d-btn */
+/* Start-Knopf (Build 119, Figma new_landing): magenta; Rand und
+   Schattenblock wie .d-btn. Build 120 (Michael 2026-12-04): Schrift weiß mit
+   schwarzer Kontur 4 (vorher reines Gelb ohne Halo) */
 .d-btn--start { background: #ff0062; }
-.d-btn--start > span { color: #ffff00; }
+.d-btn--start > span { color: #fff; filter: url(#px-000000-4); }
 
 /* Ladezustand: Button → Spinner */
 #launchButton:disabled {
