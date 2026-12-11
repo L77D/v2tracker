@@ -15,9 +15,12 @@ vorher prüft `js/preflight.js` In-App-Browser, HTTPS, Kamera-API, WASM und
 WebP und zeigt sonst „Bitte im Browser öffnen" mit „Link kopieren". Umstieg,
 Target-Erzeugung, Event-Zuordnung und die Production-Härtung mit Gate-Tabelle
 (Mindestversionen: **iOS 14 / Chrome 80**): `docs/8thwall-migration.md`.
-Ausgeliefert wird `main` dieses Repos (`L77D/v2tracker`, Haupt-Repo seit
-2026-10-12): https://l77d.github.io/v2tracker/ — das alte Repo `L77D/detar`
-(MindAR, Build 33) ist veraltet.
+**Rollen der Repos (seit 2026-12-11):** Production ist `L77D/detar-temp`
+(https://l77d.github.io/detar-temp/, echte Karten). Dieses Repo
+(`L77D/v2tracker`) ist das Test-Repo mit Tests, Werkzeugen und Doku; sein
+`main` läuft unter https://l77d.github.io/v2tracker/ als Testlink. Was nur in
+einem der beiden Repos steckt: `CLAUDE.md`, Abschnitt „Repos und Branches“.
+Das alte Repo `L77D/detar` (MindAR, Build 33) ist veraltet.
 
 **Drei Fassungen pro Karte (seit Build 116, 2026-12-04), je mit eigenem
 Erkennungsbild, unterschieden über die Kartennummer im QR-Code:**
